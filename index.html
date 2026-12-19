@@ -139,6 +139,62 @@
       </div>
     </div>
 
+    <!-- Праздничное модальное окно подписки «Все и сразу!» (групповая практика) -->
+    <div id="modal-group-sub" onclick="closeGroupSubModal()" class="hidden absolute inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-4 animate-fade">
+      <div onclick="event.stopPropagation()" class="w-full bg-white rounded-3xl overflow-hidden shadow-2xl border border-indigo-100 relative">
+        <!-- Праздничная шапка -->
+        <div class="bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-500 p-5 text-white relative">
+          <button onclick="closeGroupSubModal()" aria-label="Закрыть" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-white/25 hover:bg-white/40 text-white flex items-center justify-center text-lg leading-none transition-colors">×</button>
+          <div class="flex items-center gap-3.5 pr-7">
+            <div class="relative shrink-0 w-14 h-14 rounded-2xl bg-white/20 border-2 border-white/60 backdrop-blur-sm flex items-center justify-center text-3xl shadow-lg">
+              👥
+              <span class="absolute -bottom-1 -right-1 text-base leading-none drop-shadow">🎉</span>
+            </div>
+            <div>
+              <div class="inline-flex items-center gap-1 bg-white/25 backdrop-blur-sm px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider mb-1">
+                <span>✨</span> Премиум-доступ
+              </div>
+              <h3 class="text-base font-extrabold leading-tight drop-shadow-sm">Доступно по подписке «Все и сразу!»</h3>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-5">
+          <p class="text-sm text-slate-600 leading-relaxed mb-4">
+            Практикуйся в группе с живыми людьми, делись работами и получай честную обратную связь от экспертов. <strong class="text-slate-900">Стоимость подписки на 3 месяца — 30 рублей в день.</strong>
+          </p>
+
+          <!-- Список привилегий -->
+          <div class="bg-indigo-50/70 border border-indigo-200/80 rounded-2xl p-3.5 mb-4 space-y-2.5">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-800">Что входит в подписку «Все и сразу!»</div>
+            <div class="flex items-start gap-2.5 text-xs text-slate-700 leading-snug">
+              <span class="text-sm shrink-0">👥</span>
+              <span>Групповая практика с живыми участниками и разборы работ</span>
+            </div>
+            <div class="flex items-start gap-2.5 text-xs text-slate-700 leading-snug">
+              <span class="text-sm shrink-0">🎙</span>
+              <span>Живые эфиры, Q&amp;A с экспертами и записи всех встреч</span>
+            </div>
+            <div class="flex items-start gap-2.5 text-xs text-slate-700 leading-snug">
+              <span class="text-sm shrink-0">🎁</span>
+              <span>Скидки на продвинутые программы и бонусы как у «Медоеда»</span>
+            </div>
+            <div class="flex items-start gap-2.5 text-xs text-slate-700 leading-snug">
+              <span class="text-sm shrink-0">👕</span>
+              <span>Доступ к закрытому мерчу и комьюнити выпускников</span>
+            </div>
+          </div>
+
+          <button onclick="subscribeGroupNow()" class="w-full py-3.5 rounded-2xl font-extrabold text-sm text-white bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-500 hover:opacity-95 shadow-lg shadow-violet-500/30 transition-all active:scale-[0.98] mb-2">
+            🎉 Оформить подписку
+          </button>
+          <button onclick="closeGroupSubModal()" class="w-full py-2.5 rounded-xl font-semibold text-xs text-slate-400 hover:text-slate-600 transition-colors">
+            Не сейчас
+          </button>
+        </div>
+      </div>
+    </div>
+
     <!-- ЭКРАН 0: АНИМИРОВАННЫЙ СТАРТОВЫЙ ЭКРАН -->
     <div id="screen-welcome" class="flex-1 flex flex-col justify-between bg-gradient-to-b from-slate-950 via-indigo-950 to-slate-950 text-white px-6 py-10 relative overflow-hidden">
       <!-- Мягкие плавающие световые акценты -->
@@ -840,6 +896,19 @@
       showToast('Подписка оформлена! Доступ к эфирам открыт 🎉');
     }
 
+    function openGroupSubModal() {
+      document.getElementById('modal-group-sub').classList.remove('hidden');
+    }
+
+    function closeGroupSubModal() {
+      document.getElementById('modal-group-sub').classList.add('hidden');
+    }
+
+    function subscribeGroupNow() {
+      closeGroupSubModal();
+      showToast('Подписка «Все и сразу!» оформлена! Добро пожаловать в группу 🎉');
+    }
+
     function renderRoute() {
       document.getElementById('xp-badge').textContent = `${state.xp} XP`;
       document.getElementById('profile-xp').textContent = `${state.xp} XP`;
@@ -905,7 +974,19 @@
         </div>
       `).join('');
 
-      document.getElementById('lessons-list').innerHTML = aiHtml + stepsHtml;
+      const groupBannerHtml = `
+        <div class="mt-4 bg-gradient-to-br from-indigo-50 via-violet-50 to-fuchsia-50 border border-indigo-200/80 rounded-2xl p-4 text-center shadow-sm">
+          <div class="w-10 h-10 rounded-full bg-white border border-indigo-100 shadow-sm flex items-center justify-center text-xl mx-auto mb-2.5">👥</div>
+          <p class="text-sm font-bold text-slate-900 leading-snug mb-3">
+            Практикуйся в группе с живыми людьми и получай обратную связь от экспертов!
+          </p>
+          <button onclick="openGroupSubModal()" class="w-full py-3 rounded-xl font-bold text-sm text-white bg-indigo-600 hover:bg-indigo-700 shadow-md shadow-indigo-500/20 transition-all active:scale-[0.98]">
+            Присоединиться
+          </button>
+        </div>
+      `;
+
+      document.getElementById('lessons-list').innerHTML = aiHtml + stepsHtml + groupBannerHtml;
     }
 
     function toggleRouteStep(id) {
@@ -1047,6 +1128,7 @@
       clearTimeout(window._liveBannerTimer);
       document.getElementById('live-banner').classList.add('hidden');
       document.getElementById('subscription-modal').classList.add('hidden');
+      document.getElementById('modal-group-sub').classList.add('hidden');
       state.step = 1;
       document.getElementById('screen-main').classList.add('hidden');
       document.getElementById('screen-main').classList.remove('flex');
