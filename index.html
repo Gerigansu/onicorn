@@ -260,7 +260,7 @@
           </div>
         </div>
 
-        <h2 class="text-sm font-bold text-slate-800 mb-3">Ближайшие шаги (без лишнего каталога)</h2>
+        <h2 class="text-sm font-bold text-slate-800 mb-3">Программа обучения</h2>
         <div id="lessons-list" class="space-y-3"></div>
 
         <!-- Пасхалка внизу маршрута -->
@@ -397,16 +397,225 @@
 
   <script>
     const INTERESTS = [
-      'Визуал и дизайн',
-      'Фотография и искусство',
+      'Дизайн',
+      'Фотография',
       'Видео и монтаж',
-      'Хорошо написанный текст',
-      'Бизнес и предпринимательство',
-      'Продвижение в социальных сетях',
-      'Блогинг и стримы',
-      'ИИ-инструменты',
-      'Исследовать новое'
+      'Продюсирование',
+      'Интересно все!'
     ];
+
+    const TRACKS = {
+      'Дизайн': [
+        {
+          id: 'd1',
+          stepLabel: 'Шаг 1 • Мини-интервью',
+          title: 'Мини-интервью',
+          subtitle: 'Цель: выявить опыт, направления которые интересны, текущий уровень знаний через мини-тест викторину.',
+          hint: 'Предположение: пользователю интересно создавать дизайн сайтов и интерфейсов.',
+          action: 'Пройти мини-тест викторину',
+          done: false,
+          open: true
+        },
+        {
+          id: 'd2',
+          stepLabel: 'Шаг 2 • Мини-курс',
+          title: 'Мини-курс «Основы веб дизайна»',
+          subtitle: 'Сетка, типографика, иерархия и композиция современных сайтов — без воды и перегруза.',
+          hint: '',
+          action: 'Изучить уроки мини-курса',
+          done: false,
+          open: false
+        },
+        {
+          id: 'd3',
+          stepLabel: 'Шаг 3 • Практика',
+          title: 'Практика «Главный экран сайта в Figma»',
+          subtitle: 'Соберёшь свой первый рабочий экран сайта с заголовком, визуалом и кнопкой действия.',
+          hint: '',
+          action: 'Открыть бриф и собрать макет',
+          done: false,
+          open: false
+        },
+        {
+          id: 'd4',
+          stepLabel: 'Шаг 4 • Разбор',
+          title: 'Проверка практического задания и обратная связь',
+          subtitle: 'Куратор и AI-ментор разберут твой макет, подскажут, что усилить, и помогут положить кейс в портфолио.',
+          hint: '',
+          action: 'Отправить работу на проверку',
+          done: false,
+          open: false
+        }
+      ],
+      'Фотография': [
+        {
+          id: 'f1',
+          stepLabel: 'Шаг 1 • Мини-интервью',
+          title: 'Мини-интервью',
+          subtitle: 'Цель: выявить опыт, направления которые интересны, текущий уровень знаний через мини-тест викторину.',
+          hint: 'Предположение: уровень начинающего фотографа без опыта съемки на фотоаппарат, хочет делать классные фотографии на телефон, интересен женский портрет.',
+          action: 'Пройти мини-тест викторину',
+          done: false,
+          open: true
+        },
+        {
+          id: 'f2',
+          stepLabel: 'Шаг 2 • Мини-курс',
+          title: 'Мини-курс «Основы фотографии»',
+          subtitle: 'Свет, композиция, ракурс и работа с моделью при съёмке на смартфон.',
+          hint: '',
+          action: 'Изучить уроки мини-курса',
+          done: false,
+          open: false
+        },
+        {
+          id: 'f3',
+          stepLabel: 'Шаг 3 • Практика',
+          title: 'Практика «Съемка в разных режимах камеры»',
+          subtitle: 'Потренируешь портретный режим, экспозицию, фокус и серию живых кадров при естественном свете.',
+          hint: '',
+          action: 'Снять серию кадров',
+          done: false,
+          open: false
+        },
+        {
+          id: 'f4',
+          stepLabel: 'Шаг 4 • Разбор',
+          title: 'Проверка практического задания и обратная связь',
+          subtitle: 'Разбор твоих лучших портретов с конкретными советами по свету, позированию и лёгкой обработке.',
+          hint: '',
+          action: 'Отправить фото на разбор',
+          done: false,
+          open: false
+        }
+      ],
+      'Видео и монтаж': [
+        {
+          id: 'v1',
+          stepLabel: 'Шаг 1 • Мини-интервью',
+          title: 'Мини-интервью',
+          subtitle: 'Цель: выявить опыт, направления которые интересны, текущий уровень знаний через мини-тест викторину.',
+          hint: 'Предположение: пользователю интересно создавать короткие ролики.',
+          action: 'Пройти мини-тест викторину',
+          done: false,
+          open: true
+        },
+        {
+          id: 'v2',
+          stepLabel: 'Шаг 2 • Мини-курс',
+          title: 'Мини-курс «Основы съемки коротких роликов»',
+          subtitle: 'Хук первых 2 секунд, динамика планов, чистый звук и ритм монтажа для Reels/Shorts.',
+          hint: '',
+          action: 'Изучить уроки мини-курса',
+          done: false,
+          open: false
+        },
+        {
+          id: 'v3',
+          stepLabel: 'Шаг 3 • Практика',
+          title: 'Практика «Съемка и монтаж короткого ролика»',
+          subtitle: 'Снимешь 5–7 кадров по простому сценарию и соберёшь динамичный ролик до 20 секунд.',
+          hint: '',
+          action: 'Собрать первый ролик',
+          done: false,
+          open: false
+        },
+        {
+          id: 'v4',
+          stepLabel: 'Шаг 4 • Разбор',
+          title: 'Проверка практического задания и обратная связь',
+          subtitle: 'Оценка темпа, склеек, удержания внимания и рекомендации, как довести ролик до уровня портфолио.',
+          hint: '',
+          action: 'Отправить ролик на проверку',
+          done: false,
+          open: false
+        }
+      ],
+      'Продюсирование': [
+        {
+          id: 'p1',
+          stepLabel: 'Шаг 1 • Мини-интервью',
+          title: 'Мини-интервью',
+          subtitle: 'Цель: выявить опыт, направления которые интересны, текущий уровень знаний через мини-тест викторину.',
+          hint: 'Предположение: пользователь хочет продюсировать и создавать контент для бизнеса.',
+          action: 'Пройти мини-тест викторину',
+          done: false,
+          open: true
+        },
+        {
+          id: 'p2',
+          stepLabel: 'Шаг 2 • Мини-курс',
+          title: 'Мини-курс «Основы продюсирования рекламного контента»',
+          subtitle: 'Как соединить задачу бизнеса, креатив, команду и бюджет в сильный рекламный проект.',
+          hint: '',
+          action: 'Изучить уроки мини-курса',
+          done: false,
+          open: false
+        },
+        {
+          id: 'p3',
+          stepLabel: 'Шаг 3 • Практика',
+          title: 'Практика «Разработка креативной идеи»',
+          subtitle: 'Сформулируешь 3 концепции рекламного контента для реального бренда и упакуешь одну в мини-питч.',
+          hint: '',
+          action: 'Упаковать креативную идею',
+          done: false,
+          open: false
+        },
+        {
+          id: 'p4',
+          stepLabel: 'Шаг 4 • Разбор',
+          title: 'Проверка практического задания и обратная связь',
+          subtitle: 'Разбор идеи с точки зрения бизнеса, охвата и реализуемости + правки перед презентацией клиенту.',
+          hint: '',
+          action: 'Отправить питч на проверку',
+          done: false,
+          open: false
+        }
+      ],
+      'Интересно все!': [
+        {
+          id: 'a1',
+          stepLabel: 'Шаг 1 • Мини-интервью',
+          title: 'Мини-интервью',
+          subtitle: 'Цель: выявить опыт, направления которые интересны, текущий уровень знаний через мини-тест викторину.',
+          hint: '',
+          action: 'Пройти мини-тест викторину',
+          done: false,
+          open: true
+        },
+        {
+          id: 'a2',
+          stepLabel: 'Шаг 2 • Мини-курс',
+          title: 'Мини-курс «Целеполагание»',
+          subtitle: 'Как превратить широкий интерес в ясные цели на 30 дней без выгорания и расфокуса.',
+          hint: '',
+          action: 'Изучить уроки мини-курса',
+          done: false,
+          open: false
+        },
+        {
+          id: 'a3',
+          stepLabel: 'Шаг 3 • Практика',
+          title: 'Практика «Выбор ниши»',
+          subtitle: 'Сравнишь 2–3 креативных направления на коротких тест-драйвах и выберешь свой первый трек.',
+          hint: '',
+          action: 'Пройти практику выбора ниши',
+          done: false,
+          open: false
+        },
+        {
+          id: 'a4',
+          stepLabel: 'Шаг 4 • Разбор',
+          title: 'Проверка задания и обратная связь',
+          subtitle: 'Разбор твоих выводов и составление следующего шага с AI-ментором и куратором.',
+          hint: '',
+          action: 'Отправить задание на проверку',
+          done: false,
+          open: false
+        }
+      ]
+    };
 
     const LEVELS = [
       { id: 'zero', title: 'Полный ноль', desc: 'Только присматриваюсь к креативным профессиям' },
@@ -430,44 +639,14 @@
 
     const state = {
       step: 1,
-      interests: [],
+      selectedInterest: null,
       level: null,
       goals: [],
       pace: null,
       xp: 140,
       eggsFound: new Set(),
-      lessons: [
-        {
-          id: 'l1',
-          title: 'Быстрая сборка визуальной концепции',
-          tag: 'Мини-курс • 12 мин',
-          done: false,
-          open: true,
-          theory: 'Как за 10 минут понять, какой стиль цепляет именно твою аудиторию и не тратить часы на пустой скролл.',
-          tool: 'Figma / Pinterest-борд + AI-референсы',
-          action: 'Собери мудборд из 6 сильных кадров и сформулируй 1 тезис проекта для портфолио.'
-        },
-        {
-          id: 'l2',
-          title: 'Сторителлинг и упаковка кейса',
-          tag: 'Практика • 18 мин',
-          done: false,
-          open: false,
-          theory: 'Почему сильные работы остаются без заявок и как описать процесс так, чтобы заказчик сразу понял ценность.',
-          tool: 'Шаблон структуры кейса «Боль → Решение → Результат»',
-          action: 'Напиши короткий разбор своего первого мини-проекта на 5–7 предложений.'
-        },
-        {
-          id: 'l3',
-          title: 'Проверка гипотезы на реальных людях',
-          tag: 'Финал модуля • 25 мин',
-          done: false,
-          open: false,
-          theory: 'Как получить честную обратную связь от рынка до того, как ты потратишь месяцы на учёбу.',
-          tool: 'Чеклист тестирования идеи + пост-анонс',
-          action: 'Опубликуй концепт или отправь 3 знакомым из ниши и зафиксируй инсайты.'
-        }
-      ],
+      routeSteps: [],
+      aiAddedLessons: [],
       messages: [
         {
           role: 'user',
@@ -511,37 +690,6 @@
       nextBtn.textContent = state.step === 4 ? 'Собрать мой маршрут →' : 'Дальше';
 
       if (state.step === 1) {
-        const count = state.interests.length;
-        nextBtn.disabled = count < 3;
-        container.innerHTML = `
-          <h1 class="text-2xl font-extrabold text-slate-900 mb-1.5">Что тебя драйвит?</h1>
-          <p class="text-sm text-slate-500 mb-4">Выбери минимум 3 направления — из них мы соберём твою уникальную связку.</p>
-          <div class="inline-flex items-center gap-2 text-xs font-semibold px-3 py-1.5 rounded-full mb-4 ${count >= 3 ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">
-            Выбрано: ${count} из 3+
-          </div>
-          <div class="flex flex-wrap gap-2">
-            ${INTERESTS.map(item => {
-              const active = state.interests.includes(item);
-              return `<button onclick="toggleInterest('${item}')" class="px-3.5 py-2.5 rounded-2xl text-sm font-medium border transition-all text-left ${active ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm' : 'bg-white text-slate-700 border-slate-200 hover:border-indigo-300'}">${active ? '✓ ' : ''}${item}</button>`;
-            }).join('')}
-          </div>
-        `;
-      } else if (state.step === 2) {
-        nextBtn.disabled = !state.level;
-        container.innerHTML = `
-          <h1 class="text-2xl font-extrabold text-slate-900 mb-1.5">Твой текущий уровень</h1>
-          <p class="text-sm text-slate-500 mb-5">Чтобы начать ровно с нужной сложности — без воды и перегруза.</p>
-          <div class="space-y-3">
-            ${LEVELS.map(lvl => {
-              const active = state.level === lvl.id;
-              return `<button onclick="selectLevel('${lvl.id}')" class="w-full text-left p-4 rounded-2xl border-2 transition-all ${active ? 'border-indigo-600 bg-indigo-50/50' : 'border-slate-200 bg-white hover:border-slate-300'}">
-                <div class="font-bold text-slate-900 text-sm mb-0.5">${lvl.title}</div>
-                <div class="text-xs text-slate-500">${lvl.desc}</div>
-              </button>`;
-            }).join('')}
-          </div>
-        `;
-      } else if (state.step === 3) {
         nextBtn.disabled = state.goals.length === 0;
         container.innerHTML = `
           <h1 class="text-2xl font-extrabold text-slate-900 mb-1.5">Цели и задачи</h1>
@@ -552,6 +700,36 @@
               return `<button onclick="toggleGoal('${goal}')" class="w-full text-left px-4 py-3.5 rounded-2xl border-2 font-semibold text-sm flex items-center justify-between transition-all ${active ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-200 bg-white text-slate-800 hover:border-slate-300'}">
                 <span>${goal}</span>
                 <span>${active ? '✓' : '+'}</span>
+              </button>`;
+            }).join('')}
+          </div>
+        `;
+      } else if (state.step === 2) {
+        nextBtn.disabled = !state.selectedInterest;
+        container.innerHTML = `
+          <h1 class="text-2xl font-extrabold text-slate-900 mb-1.5">Что тебе интересно?</h1>
+          <p class="text-sm text-slate-500 mb-5">Выбери одно направление — под него мы соберём твой персональный маршрут.</p>
+          <div class="space-y-2.5">
+            ${INTERESTS.map(item => {
+              const active = state.selectedInterest === item;
+              return `<button onclick="selectInterest('${item}')" class="w-full text-left px-4 py-3.5 rounded-2xl border-2 font-semibold text-sm flex items-center justify-between transition-all ${active ? 'border-indigo-600 bg-indigo-600 text-white shadow-sm' : 'border-slate-200 bg-white text-slate-800 hover:border-indigo-300'}">
+                <span>${item}</span>
+                <span>${active ? '✓' : '→'}</span>
+              </button>`;
+            }).join('')}
+          </div>
+        `;
+      } else if (state.step === 3) {
+        nextBtn.disabled = !state.level;
+        container.innerHTML = `
+          <h1 class="text-2xl font-extrabold text-slate-900 mb-1.5">Твой текущий уровень</h1>
+          <p class="text-sm text-slate-500 mb-5">Чтобы начать ровно с нужной сложности — без воды и перегруза.</p>
+          <div class="space-y-3">
+            ${LEVELS.map(lvl => {
+              const active = state.level === lvl.id;
+              return `<button onclick="selectLevel('${lvl.id}')" class="w-full text-left p-4 rounded-2xl border-2 transition-all ${active ? 'border-indigo-600 bg-indigo-50/50' : 'border-slate-200 bg-white hover:border-slate-300'}">
+                <div class="font-bold text-slate-900 text-sm mb-0.5">${lvl.title}</div>
+                <div class="text-xs text-slate-500">${lvl.desc}</div>
               </button>`;
             }).join('')}
           </div>
@@ -574,12 +752,8 @@
       }
     }
 
-    function toggleInterest(item) {
-      if (state.interests.includes(item)) {
-        state.interests = state.interests.filter(i => i !== item);
-      } else {
-        state.interests.push(item);
-      }
+    function selectInterest(item) {
+      state.selectedInterest = item;
       renderOnboarding();
     }
     function selectLevel(id) { state.level = id; renderOnboarding(); }
@@ -620,6 +794,9 @@
       setTimeout(() => { bar.style.width = '55%'; sub.textContent = 'Отсекаем лишние курсы и собираем практику…'; }, 550);
       setTimeout(() => { bar.style.width = '90%'; sub.textContent = 'Готовим первые проекты для портфолио…'; }, 1150);
       setTimeout(() => {
+        const trackKey = state.selectedInterest || 'Интересно все!';
+        const template = TRACKS[trackKey] || TRACKS['Интересно все!'];
+        state.routeSteps = template.map(s => ({ ...s }));
         loading.classList.add('hidden');
         loading.classList.remove('flex');
         document.getElementById('screen-main').classList.remove('hidden');
@@ -667,19 +844,19 @@
       document.getElementById('xp-badge').textContent = `${state.xp} XP`;
       document.getElementById('profile-xp').textContent = `${state.xp} XP`;
       document.getElementById('route-summary-goal').textContent = state.goals.join(' • ') || 'Персональное развитие';
-      document.getElementById('route-summary-tags').innerHTML = state.interests.map(i =>
-        `<span class="text-[11px] font-medium bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-full">${i}</span>`
-      ).join('');
+      const chosenTag = state.selectedInterest || 'Интересно все!';
+      document.getElementById('route-summary-tags').innerHTML =
+        `<span class="text-[11px] font-medium bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-full">${chosenTag}</span>`;
 
-      document.getElementById('lessons-list').innerHTML = state.lessons.map((l, idx) => `
-        <div class="bg-white border ${l.done ? 'border-emerald-200 bg-emerald-50/20' : 'border-slate-200'} rounded-2xl overflow-hidden shadow-sm">
-          <button onclick="toggleLesson('${l.id}')" class="w-full text-left p-4 flex items-center justify-between gap-3">
+      const aiHtml = state.aiAddedLessons.map(l => `
+        <div class="bg-white border ${l.done ? 'border-emerald-200 bg-emerald-50/20' : 'border-indigo-200'} rounded-2xl overflow-hidden shadow-sm">
+          <button onclick="toggleAiLesson('${l.id}')" class="w-full text-left p-4 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3">
-              <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${l.done ? 'bg-emerald-500 text-white' : 'bg-indigo-100 text-indigo-700'}">
-                ${l.done ? '✓' : idx + 1}
+              <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${l.done ? 'bg-emerald-500 text-white' : 'bg-indigo-600 text-white'}">
+                ${l.done ? '✓' : 'AI'}
               </div>
               <div>
-                <div class="text-[11px] font-semibold text-slate-400">${l.tag}</div>
+                <div class="text-[11px] font-semibold text-indigo-600">${l.tag}</div>
                 <div class="text-sm font-bold text-slate-900">${l.title}</div>
               </div>
             </div>
@@ -690,22 +867,69 @@
               <div class="bg-slate-50 p-2.5 rounded-xl text-xs"><strong class="text-slate-800">📘 Теория:</strong> ${l.theory}</div>
               <div class="bg-indigo-50/70 p-2.5 rounded-xl text-xs"><strong class="text-indigo-900">🛠 Инструмент:</strong> ${l.tool}</div>
               <div class="bg-amber-50 p-2.5 rounded-xl text-xs"><strong class="text-amber-900">⚡ Действие:</strong> ${l.action}</div>
-              <button onclick="completeLesson('${l.id}')" class="w-full py-2.5 rounded-xl text-xs font-bold transition-colors ${l.done ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-900 text-white hover:bg-indigo-600'}">
+              <button onclick="completeAiLesson('${l.id}')" class="w-full py-2.5 rounded-xl text-xs font-bold transition-colors ${l.done ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-900 text-white hover:bg-indigo-600'}">
                 ${l.done ? 'Урок пройден (+50 XP)' : 'Отметить выполненным (+50 XP)'}
               </button>
             </div>
           ` : ''}
         </div>
       `).join('');
+
+      const stepsHtml = state.routeSteps.map((s, idx) => `
+        <div class="bg-white border ${s.done ? 'border-emerald-200 bg-emerald-50/20' : 'border-slate-200'} rounded-2xl overflow-hidden shadow-sm">
+          <button onclick="toggleRouteStep('${s.id}')" class="w-full text-left p-4 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 flex-1 min-w-0">
+              <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${s.done ? 'bg-emerald-500 text-white' : 'bg-indigo-100 text-indigo-700'}">
+                ${s.done ? '✓' : idx + 1}
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="text-[11px] font-semibold text-slate-400">${s.stepLabel}</div>
+                <div class="text-sm font-bold text-slate-900 leading-snug">${s.title}</div>
+              </div>
+            </div>
+            <span class="text-slate-400 text-xs shrink-0">${s.open ? '▲' : '▼'}</span>
+          </button>
+          ${s.open ? `
+            <div class="px-4 pb-4 space-y-2.5 border-t border-slate-100 pt-3 animate-fade">
+              <p class="text-xs text-slate-600 leading-relaxed">${s.subtitle}</p>
+              ${s.hint ? `
+                <div class="bg-indigo-50/70 border border-indigo-100 p-2.5 rounded-xl text-xs text-indigo-900 leading-relaxed">
+                  <strong>💡 Контекст:</strong> ${s.hint}
+                </div>
+              ` : ''}
+              <button onclick="completeRouteStep('${s.id}')" class="w-full py-2.5 rounded-xl text-xs font-bold transition-colors ${s.done ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-900 text-white hover:bg-indigo-600'}">
+                ${s.done ? 'Шаг выполнен (+50 XP)' : `${s.action} (+50 XP)`}
+              </button>
+            </div>
+          ` : ''}
+        </div>
+      `).join('');
+
+      document.getElementById('lessons-list').innerHTML = aiHtml + stepsHtml;
     }
 
-    function toggleLesson(id) {
-      state.lessons = state.lessons.map(l => l.id === id ? { ...l, open: !l.open } : l);
+    function toggleRouteStep(id) {
+      state.routeSteps = state.routeSteps.map(s => s.id === id ? { ...s, open: !s.open } : s);
       renderRoute();
     }
 
-    function completeLesson(id) {
-      const target = state.lessons.find(l => l.id === id);
+    function completeRouteStep(id) {
+      const target = state.routeSteps.find(s => s.id === id);
+      if (target && !target.done) {
+        target.done = true;
+        state.xp += 50;
+        showToast('Шаг выполнен! +50 XP 🚀');
+        renderRoute();
+      }
+    }
+
+    function toggleAiLesson(id) {
+      state.aiAddedLessons = state.aiAddedLessons.map(l => l.id === id ? { ...l, open: !l.open } : l);
+      renderRoute();
+    }
+
+    function completeAiLesson(id) {
+      const target = state.aiAddedLessons.find(l => l.id === id);
       if (target && !target.done) {
         target.done = true;
         state.xp += 50;
@@ -791,7 +1015,7 @@
       const msg = state.messages.find(m => m.suggestedLesson && m.suggestedLesson.id === id);
       if (msg && !msg.suggestedLesson.added) {
         msg.suggestedLesson.added = true;
-        state.lessons.unshift({ ...msg.suggestedLesson, done: false, open: true });
+        state.aiAddedLessons.unshift({ ...msg.suggestedLesson, done: false, open: true });
         showToast('Урок добавлен в начало твоего маршрута!');
         renderChat();
         renderRoute();
