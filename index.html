@@ -2,58 +2,71 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Образовательный сервис — AI-ментор</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-    html, body {
-      height: 100%;
-      width: 100%;
-      overflow-x: hidden;
+
+    :root {
+      --app-vh: 100dvh;
     }
-    body {
+
+    html, body {
       font-family: 'Inter', sans-serif;
       background: #0f172a;
       color: #0f172a;
       margin: 0;
       padding: 0;
+      width: 100%;
+      height: 100%;
+      min-height: -webkit-fill-available;
+      overflow: hidden;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
       display: flex;
       justify-content: center;
       align-items: center;
-      min-height: 100vh;
-      min-height: -webkit-fill-available;
-      min-height: 100dvh;
     }
+
     .app-frame {
       width: 100%;
-      max-width: 100vw;
+      max-width: 430px;
       height: 100vh;
-      height: -webkit-fill-available;
       height: 100dvh;
       max-height: 100dvh;
       background: #f8fafc;
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      overflow-x: hidden;
       position: relative;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
       box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
-      padding-top: env(safe-area-inset-top);
-      padding-bottom: env(safe-area-inset-bottom);
-      box-sizing: border-box;
     }
-    @media (min-width: 500px) {
+
+    @media (min-width: 500px) and (min-height: 700px) {
       .app-frame {
-        max-width: 410px;
         border-radius: 36px;
         border: 8px solid #1e293b;
-        height: min(844px, calc(100dvh - 32px));
-        max-height: calc(100dvh - 32px);
-        padding-top: 0;
-        padding-bottom: 0;
+        height: min(844px, 94dvh);
+        max-height: 844px;
       }
     }
+
+    @media (max-width: 390px) {
+      .app-frame {
+        max-width: 100%;
+        border-radius: 0;
+        border: none;
+      }
+    }
+
+    .hide-scrollbar::-webkit-scrollbar { display: none; }
+    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
     .auto-scroll {
       flex: 1 1 auto;
       min-height: 0;
@@ -62,16 +75,41 @@
       -webkit-overflow-scrolling: touch;
       overscroll-behavior: contain;
     }
-    .modal-scroll {
-      max-height: calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+
+    /* Модальные окна с надёжным вертикальным скроллом на 375x812 и любых смартфонах */
+    .modal-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      padding-top: max(16px, env(safe-area-inset-top, 0px));
+      padding-bottom: max(16px, env(safe-area-inset-bottom, 0px));
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 360px;
+      max-height: calc(100dvh - 32px);
       display: flex;
       flex-direction: column;
+      background: #ffffff;
+      border-radius: 28px;
       overflow: hidden;
-      min-height: 0;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      margin: auto;
     }
+
     .modal-header {
       flex-shrink: 0;
     }
+
     .modal-body {
       flex: 1 1 auto;
       min-height: 0;
@@ -80,266 +118,220 @@
       -webkit-overflow-scrolling: touch;
       overscroll-behavior: contain;
     }
-    .modal-overlay {
-      overflow-y: auto;
-      overflow-x: hidden;
-      -webkit-overflow-scrolling: touch;
-      overscroll-behavior: contain;
-      padding-top: max(12px, env(safe-area-inset-top));
-      padding-bottom: max(12px, env(safe-area-inset-bottom));
-      padding-left: max(12px, env(safe-area-inset-left));
-      padding-right: max(12px, env(safe-area-inset-right));
-    }
-    @media (max-width: 390px) and (max-height: 844px) {
-      .app-frame {
-        border-radius: 0;
-      }
-      .modal-scroll {
-        max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-      }
-      #screen-welcome {
-        padding-left: 16px;
-        padding-right: 16px;
-        padding-top: 20px;
-        padding-bottom: 20px;
-      }
-      #tab-route, #tab-profile {
-        padding-left: 12px;
-        padding-right: 12px;
-      }
-    }
-    @media (min-width: 360px) and (max-width: 430px) {
-      .app-frame {
-        width: 100vw;
-        max-width: 100vw;
-      }
-    }
-    .hide-scrollbar::-webkit-scrollbar { display: none; }
-    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
     }
+    .animate-fade { animation: fadeIn 0.28s ease-out forwards; }
+
     @keyframes floatSlow {
       0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-7px); }
+      50% { transform: translateY(-6px); }
     }
-    @keyframes orbPulse {
-      0%, 100% { transform: scale(1); opacity: 0.45; }
-      50% { transform: scale(1.12); opacity: 0.7; }
-    }
-    .animate-fade { animation: fadeIn 0.28s ease-out forwards; }
-    .animate-float { animation: floatSlow 3.8s ease-in-out infinite; }
-    .animate-orb { animation: orbPulse 6s ease-in-out infinite; }
-    .animate-orb-delayed { animation: orbPulse 7.5s ease-in-out infinite 1.5s; }
+    .animate-float { animation: floatSlow 3.2s ease-in-out infinite; }
   </style>
 </head>
 <body>
   <div class="app-frame" id="app">
     <!-- Toast уведомление -->
-    <div id="toast" class="hidden absolute top-4 left-4 right-4 z-50 bg-slate-900 text-white text-xs font-medium px-4 py-3 rounded-2xl shadow-xl flex items-center justify-between animate-fade">
-      <span id="toast-text"></span>
+    <div id="toast" class="hidden absolute top-4 left-4 right-4 z-[80] bg-slate-900 text-white text-xs font-medium px-4 py-3 rounded-2xl shadow-xl flex items-center justify-between animate-fade">
+      <span id="toast-text" class="leading-snug"></span>
     </div>
 
-    <!-- Всплывающее окно эфира (появляется через 3 сек после генерации маршрута) -->
-    <div id="live-banner" onclick="openSubscriptionModal()" class="hidden absolute top-4 left-4 right-4 z-40 bg-slate-900/95 backdrop-blur text-white p-3.5 rounded-2xl shadow-2xl border border-indigo-500/40 cursor-pointer animate-fade transition-transform active:scale-[0.98]">
-      <div class="flex items-start justify-between gap-2.5">
-        <div class="relative shrink-0 mt-0.5">
-          <img src="https://i.pravatar.cc/120?img=47" onerror="this.onerror=null;this.src='https://placehold.co/96x96/4f46e5/ffffff?text=МП';" alt="Мария Полянская" class="w-11 h-11 rounded-full object-cover border-2 border-indigo-400 shadow-md" />
-          <span class="absolute -bottom-1 left-1/2 -translate-x-1/2 bg-rose-500 text-white text-[8px] font-extrabold px-1.5 py-0.5 rounded-full leading-none tracking-wider shadow">LIVE</span>
-        </div>
-        <div class="flex-1 min-w-0">
-          <div class="flex items-center gap-1.5 mb-0.5">
-            <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping inline-block"></span>
-            <span class="text-[10px] font-bold uppercase tracking-wider text-rose-400">Прямой эфир</span>
+    <!-- ВСПЛЫВАЮЩЕЕ ОКНО ЭФИРА (появляется через 3 сек на Маршруте) -->
+    <button id="live-banner" onclick="openModal('modal-live')" class="hidden absolute top-3 left-3 right-3 z-50 bg-slate-900/95 backdrop-blur text-white p-3 rounded-2xl shadow-2xl border border-indigo-400/30 flex items-center gap-3 text-left animate-fade hover:bg-slate-900 transition-colors">
+      <div class="relative shrink-0">
+        <img
+          src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=120&h=120&fit=crop&crop=faces"
+          onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+          alt="Мария Полянская"
+          class="w-11 h-11 rounded-full object-cover border-2 border-rose-500"
+        />
+        <div class="hidden w-11 h-11 rounded-full bg-indigo-600 text-white font-bold text-sm items-center justify-center border-2 border-rose-500">МП</div>
+        <span class="absolute -bottom-1 left-1/2 -translate-x-1/2 bg-rose-500 text-white text-[9px] font-extrabold px-1.5 py-0.5 rounded-full tracking-wider shadow">LIVE</span>
+      </div>
+      <div class="min-w-0 flex-1">
+        <div class="text-[10px] font-semibold text-amber-300 uppercase tracking-wide truncate">Сейчас в эфире • Мария Полянская</div>
+        <div class="text-xs font-bold text-white leading-tight line-clamp-2">Как на изи получать новых клиентов в 2027 году</div>
+      </div>
+      <span class="shrink-0 text-indigo-300 text-lg">→</span>
+    </button>
+
+    <!-- МОДАЛЬНОЕ ОКНО 1: ПОДПИСКА НА ЭФИРЫ (1 ₽/день) -->
+    <div id="modal-live" class="modal-overlay hidden" onclick="if(event.target===this) closeModal('modal-live')">
+      <div class="modal-card animate-fade">
+        <div class="modal-header relative bg-gradient-to-br from-amber-400 via-orange-400 to-rose-500 text-white px-5 pt-6 pb-5 text-center">
+          <button onclick="closeModal('modal-live')" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/25 hover:bg-white/40 flex items-center justify-center text-white font-bold text-sm" aria-label="Закрыть">✕</button>
+          <div class="inline-flex items-center gap-1.5 bg-white/25 px-3 py-1 rounded-full text-[11px] font-bold mb-3">
+            🎉 Спецпредложение к эфиру
           </div>
-          <div class="text-xs font-bold leading-snug mb-0.5">Как на изи получать новых клиентов в 2027 году</div>
-          <div class="text-[11px] text-slate-300 leading-tight">Эксперт по привлечению Мария Полянская</div>
+          <div class="flex justify-center mb-2.5">
+            <img
+              src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=160&h=160&fit=crop&crop=faces"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+              alt="Мария Полянская"
+              class="w-16 h-16 rounded-full object-cover border-4 border-white shadow-lg"
+            />
+            <div class="hidden w-16 h-16 rounded-full bg-white/20 text-white font-extrabold text-xl items-center justify-center border-4 border-white">МП</div>
+          </div>
+          <h3 class="text-lg font-extrabold leading-tight">Смотри эфир и задавай вопросы экспертам!</h3>
         </div>
-        <button onclick="dismissLiveBanner(event)" aria-label="Закрыть" class="w-6 h-6 rounded-full bg-white/10 hover:bg-white/20 text-slate-200 flex items-center justify-center text-sm shrink-0 leading-none">×</button>
+
+        <div class="modal-body p-5 space-y-4 text-slate-800">
+          <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 text-center">
+            <div class="text-xs text-amber-800 font-medium mb-1">Чтобы смотреть эфиры и задавать вопросы экспертам нужна подписка.</div>
+            <div class="text-base font-extrabold text-slate-900">3 месяца за <span class="text-rose-600">1 рубль в день</span> ✨</div>
+          </div>
+
+          <div>
+            <div class="text-xs font-bold text-slate-500 uppercase tracking-wide mb-2.5">Что ещё ты получишь с подпиской:</div>
+            <ul class="space-y-2.5 text-sm">
+              <li class="flex items-start gap-2.5 bg-slate-50 p-2.5 rounded-xl">
+                <span class="text-lg shrink-0">🎁</span>
+                <div><strong class="block text-xs text-slate-900">Все записи эфиров и разборов</strong><span class="text-[11px] text-slate-500">Доступ к базе знаний и воркшопам без ограничений</span></div>
+              </li>
+              <li class="flex items-start gap-2.5 bg-slate-50 p-2.5 rounded-xl">
+                <span class="text-lg shrink-0">💬</span>
+                <div><strong class="block text-xs text-slate-900">Личная консультация с экспертом</strong><span class="text-[11px] text-slate-500">Разбор твоего портфолио и план выхода на доход</span></div>
+              </li>
+              <li class="flex items-start gap-2.5 bg-slate-50 p-2.5 rounded-xl">
+                <span class="text-lg shrink-0">🦡</span>
+                <div><strong class="block text-xs text-slate-900">Ускоренный путь к званию «Медоед»</strong><span class="text-[11px] text-slate-500">x2 XP за практику и доступ к закрытому мерчу</span></div>
+              </li>
+              <li class="flex items-start gap-2.5 bg-slate-50 p-2.5 rounded-xl">
+                <span class="text-lg shrink-0">🤝</span>
+                <div><strong class="block text-xs text-slate-900">Закрытое комьюнити</strong><span class="text-[11px] text-slate-500">Нетворкинг, заказы и поддержка кураторов</span></div>
+              </li>
+            </ul>
+          </div>
+
+          <div class="space-y-2 pt-1">
+            <button onclick="subscribe('Подписка на 3 месяца за 1 ₽/день оформлена! 🎉')" class="w-full py-3.5 rounded-2xl font-extrabold text-sm text-white bg-gradient-to-r from-indigo-600 via-violet-600 to-rose-500 shadow-lg active:scale-[0.98] transition-transform">
+              Оформить подписку
+            </button>
+            <button onclick="closeModal('modal-live')" class="w-full py-2.5 rounded-xl text-xs font-semibold text-slate-500 hover:text-slate-800">
+              Не сейчас
+            </button>
+          </div>
+        </div>
       </div>
     </div>
 
-    <!-- Праздничное модальное окно подписки на эфиры -->
-    <div id="subscription-modal" onclick="closeSubscriptionModal()" class="hidden absolute inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center modal-overlay animate-fade">
-      <div onclick="event.stopPropagation()" class="w-full max-w-full min-w-0 modal-scroll bg-white rounded-3xl shadow-2xl border border-amber-100 relative my-auto">
-        <!-- Праздничная шапка -->
-        <div class="modal-header bg-gradient-to-br from-amber-400 via-orange-400 to-rose-500 p-4 sm:p-5 text-white relative">
-          <button onclick="closeSubscriptionModal()" aria-label="Закрыть" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-white/25 hover:bg-white/40 text-white flex items-center justify-center text-lg leading-none transition-colors">×</button>
-          <div class="flex items-center gap-3 pr-7">
-            <div class="relative shrink-0">
-              <img src="https://i.pravatar.cc/120?img=47" onerror="this.onerror=null;this.src='https://placehold.co/96x96/f59e0b/ffffff?text=МП';" alt="Мария Полянская" class="w-12 h-12 sm:w-14 sm:h-14 rounded-full object-cover border-2 border-white shadow-lg" />
-              <span class="absolute -bottom-1 -right-1 text-base leading-none drop-shadow">🎉</span>
-            </div>
-            <div class="min-w-0">
-              <div class="inline-flex items-center gap-1 bg-white/25 backdrop-blur-sm px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider mb-1">
-                <span>✨</span> Спецпредложение
-              </div>
-              <h3 class="text-sm sm:text-base font-extrabold leading-tight drop-shadow-sm">Открывай все эфиры и бонусы!</h3>
-            </div>
+    <!-- МОДАЛЬНОЕ ОКНО 2: ПОДПИСКА «ВСЕ И СРАЗУ!» (30 ₽/день) -->
+    <div id="modal-group" class="modal-overlay hidden" onclick="if(event.target===this) closeModal('modal-group')">
+      <div class="modal-card animate-fade">
+        <div class="modal-header relative bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 text-white px-5 pt-6 pb-5 text-center">
+          <button onclick="closeModal('modal-group')" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/25 hover:bg-white/40 flex items-center justify-center text-white font-bold text-sm" aria-label="Закрыть">✕</button>
+          <div class="text-3xl mb-1.5">🚀✨</div>
+          <div class="inline-flex items-center gap-1 bg-white/20 px-3 py-1 rounded-full text-[11px] font-bold mb-2">
+            Доступно по подписке
           </div>
+          <h3 class="text-xl font-extrabold leading-tight">«Все и сразу!»</h3>
         </div>
 
-        <div class="modal-body p-4 sm:p-5">
-          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-3.5">
-            Чтобы смотреть эфиры и задавать вопросы экспертам нужна подписка. <strong class="text-slate-900">Оформи доступ на 3 месяца за 1 рубль в день!</strong>
-          </p>
-
-          <!-- Список привилегий -->
-          <div class="bg-amber-50/70 border border-amber-200/80 rounded-2xl p-3 sm:p-3.5 mb-4 space-y-2">
-            <div class="text-[11px] font-bold uppercase tracking-wider text-amber-800">Что ещё ты получишь в подписке</div>
-            <div class="flex items-start gap-2 text-xs text-slate-700 leading-snug">
-              <span class="text-sm shrink-0">🎙</span>
-              <span>Живые эфиры и разборы с экспертами + запись всех встреч</span>
-            </div>
-            <div class="flex items-start gap-2 text-xs text-slate-700 leading-snug">
-              <span class="text-sm shrink-0">💬</span>
-              <span>Личные консультации и быстрая обратная связь от кураторов</span>
-            </div>
-            <div class="flex items-start gap-2 text-xs text-slate-700 leading-snug">
-              <span class="text-sm shrink-0">🎁</span>
-              <span>Скидки на продвинутые программы и доступ к закрытому мерчу</span>
-            </div>
-            <div class="flex items-start gap-2 text-xs text-slate-700 leading-snug">
-              <span class="text-sm shrink-0">🚀</span>
-              <span>Полный доступ ко всем закрытым модулям и AI-ментору без лимитов</span>
-            </div>
+        <div class="modal-body p-5 space-y-4 text-slate-800">
+          <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-3.5 text-center">
+            <div class="text-xs text-indigo-800 font-medium mb-1">Групповая практика с живыми людьми и разборы от экспертов</div>
+            <div class="text-base font-extrabold text-slate-900">На 3 месяца — <span class="text-indigo-700">30 рублей в день</span></div>
           </div>
 
-          <button onclick="subscribeNow()" class="w-full py-3.5 rounded-2xl font-extrabold text-sm text-white bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 hover:opacity-95 shadow-lg shadow-orange-500/30 transition-all active:scale-[0.98] mb-2">
-            🎉 Оформить подписку
-          </button>
-          <button onclick="closeSubscriptionModal()" class="w-full py-2.5 rounded-xl font-semibold text-xs text-slate-400 hover:text-slate-600 transition-colors">
-            Не сейчас
-          </button>
-        </div>
-      </div>
-    </div>
+          <ul class="space-y-2.5 text-sm">
+            <li class="flex items-start gap-2.5 bg-slate-50 p-2.5 rounded-xl">
+              <span class="text-lg shrink-0">👥</span>
+              <div><strong class="block text-xs text-slate-900">Командные спринты и практика</strong><span class="text-[11px] text-slate-500">Работа в мини-группах над реальными задачами для портфолио</span></div>
+            </li>
+            <li class="flex items-start gap-2.5 bg-slate-50 p-2.5 rounded-xl">
+              <span class="text-lg shrink-0">🎯</span>
+              <div><strong class="block text-xs text-slate-900">Обратная связь от экспертов</strong><span class="text-[11px] text-slate-500">Детальные разборы каждой твоей работы без шаблонных ответов</span></div>
+            </li>
+            <li class="flex items-start gap-2.5 bg-slate-50 p-2.5 rounded-xl">
+              <span class="text-lg shrink-0">📺</span>
+              <div><strong class="block text-xs text-slate-900">Все живые эфиры и записи</strong><span class="text-[11px] text-slate-500">Задавай вопросы спикерам в прямом эфире</span></div>
+            </li>
+            <li class="flex items-start gap-2.5 bg-slate-50 p-2.5 rounded-xl">
+              <span class="text-lg shrink-0">🦡</span>
+              <div><strong class="block text-xs text-slate-900">Бонусы звания «Медоед»</strong><span class="text-[11px] text-slate-500">Скидки, личная консультация и закрытый мерч</span></div>
+            </li>
+          </ul>
 
-    <!-- Праздничное модальное окно подписки «Все и сразу!» (групповая практика) -->
-    <div id="modal-group-sub" onclick="closeGroupSubModal()" class="hidden absolute inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center modal-overlay animate-fade">
-      <div onclick="event.stopPropagation()" class="w-full max-w-full min-w-0 modal-scroll bg-white rounded-3xl shadow-2xl border border-indigo-100 relative my-auto">
-        <!-- Праздничная шапка -->
-        <div class="modal-header bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-500 p-4 sm:p-5 text-white relative">
-          <button onclick="closeGroupSubModal()" aria-label="Закрыть" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-white/25 hover:bg-white/40 text-white flex items-center justify-center text-lg leading-none transition-colors">×</button>
-          <div class="flex items-center gap-3 pr-7">
-            <div class="relative shrink-0 w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white/20 border-2 border-white/60 backdrop-blur-sm flex items-center justify-center text-2xl sm:text-3xl shadow-lg">
-              👥
-              <span class="absolute -bottom-1 -right-1 text-base leading-none drop-shadow">🎉</span>
-            </div>
-            <div class="min-w-0">
-              <div class="inline-flex items-center gap-1 bg-white/25 backdrop-blur-sm px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider mb-1">
-                <span>✨</span> Премиум-доступ
-              </div>
-              <h3 class="text-sm sm:text-base font-extrabold leading-tight drop-shadow-sm">Доступно по подписке «Все и сразу!»</h3>
-            </div>
+          <div class="space-y-2 pt-1">
+            <button onclick="subscribe('Подписка «Все и сразу!» активирована! Добро пожаловать в группу 🚀')" class="w-full py-3.5 rounded-2xl font-extrabold text-sm text-white bg-gradient-to-r from-indigo-600 to-fuchsia-600 shadow-lg active:scale-[0.98] transition-transform">
+              Оформить подписку
+            </button>
+            <button onclick="closeModal('modal-group')" class="w-full py-2.5 rounded-xl text-xs font-semibold text-slate-500 hover:text-slate-800">
+              Не сейчас
+            </button>
           </div>
-        </div>
-
-        <div class="modal-body p-4 sm:p-5">
-          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-3.5">
-            Практикуйся в группе с живыми людьми, делись работами и получай честную обратную связь от экспертов. <strong class="text-slate-900">Стоимость подписки на 3 месяца — 30 рублей в день.</strong>
-          </p>
-
-          <!-- Список привилегий -->
-          <div class="bg-indigo-50/70 border border-indigo-200/80 rounded-2xl p-3 sm:p-3.5 mb-4 space-y-2">
-            <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-800">Что входит в подписку «Все и сразу!»</div>
-            <div class="flex items-start gap-2 text-xs text-slate-700 leading-snug">
-              <span class="text-sm shrink-0">👥</span>
-              <span>Групповая практика с живыми участниками и разборы работ</span>
-            </div>
-            <div class="flex items-start gap-2 text-xs text-slate-700 leading-snug">
-              <span class="text-sm shrink-0">🎙</span>
-              <span>Живые эфиры, Q&amp;A с экспертами и записи всех встреч</span>
-            </div>
-            <div class="flex items-start gap-2 text-xs text-slate-700 leading-snug">
-              <span class="text-sm shrink-0">🎁</span>
-              <span>Скидки на продвинутые программы и бонусы как у «Медоеда»</span>
-            </div>
-            <div class="flex items-start gap-2 text-xs text-slate-700 leading-snug">
-              <span class="text-sm shrink-0">👕</span>
-              <span>Доступ к закрытому мерчу и комьюнити выпускников</span>
-            </div>
-          </div>
-
-          <button onclick="subscribeGroupNow()" class="w-full py-3.5 rounded-2xl font-extrabold text-sm text-white bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-500 hover:opacity-95 shadow-lg shadow-violet-500/30 transition-all active:scale-[0.98] mb-2">
-            🎉 Оформить подписку
-          </button>
-          <button onclick="closeGroupSubModal()" class="w-full py-2.5 rounded-xl font-semibold text-xs text-slate-400 hover:text-slate-600 transition-colors">
-            Не сейчас
-          </button>
         </div>
       </div>
     </div>
 
     <!-- ЭКРАН 0: АНИМИРОВАННЫЙ СТАРТОВЫЙ ЭКРАН -->
-    <div id="screen-welcome" class="flex-1 min-h-0 flex flex-col justify-between bg-gradient-to-b from-slate-950 via-indigo-950 to-slate-950 text-white px-5 sm:px-6 py-6 sm:py-10 relative overflow-y-auto overflow-x-hidden auto-scroll">
-      <!-- Мягкие плавающие световые акценты -->
-      <div class="absolute -top-20 -left-20 w-64 h-64 rounded-full bg-indigo-600/30 blur-3xl animate-orb pointer-events-none"></div>
-      <div class="absolute bottom-10 -right-24 w-72 h-72 rounded-full bg-amber-500/20 blur-3xl animate-orb-delayed pointer-events-none"></div>
+    <div id="screen-welcome" class="flex-1 flex flex-col bg-slate-950 text-white relative overflow-hidden">
+      <div class="absolute -top-24 -left-24 w-64 h-64 bg-indigo-600/30 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute -bottom-24 -right-24 w-64 h-64 bg-amber-500/20 rounded-full blur-3xl pointer-events-none"></div>
 
-      <div class="relative z-10 flex justify-center">
-        <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-indigo-200 bg-white/10 border border-white/10 backdrop-blur-sm px-3.5 py-1.5 rounded-full">
-          <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Creative Path
-        </span>
-      </div>
-
-      <div class="relative z-10 flex flex-col items-center text-center my-auto">
-        <!-- Минималистичный геометрический SVG-логотип медоеда с золотой короной -->
-        <div class="animate-float mb-7">
-          <div class="w-28 h-28 rounded-3xl bg-white/5 border border-white/15 backdrop-blur-md flex items-center justify-center shadow-2xl shadow-indigo-950/60">
-            <svg viewBox="0 0 120 120" class="w-20 h-20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Логотип медоед с короной">
-              <!-- Золотая корона -->
-              <path d="M38 35 L43 18 L55 29 L60 15 L65 29 L77 18 L82 35 Z" fill="#FBBF24" stroke="#FDE68A" stroke-width="2" stroke-linejoin="round" />
-              <!-- Уши (геометричные) -->
-              <circle cx="31" cy="54" r="9" fill="#E2E8F0" />
-              <circle cx="89" cy="54" r="9" fill="#E2E8F0" />
-              <!-- Белая макушка медоеда (голова) -->
-              <path d="M31 54 C31 38, 89 38, 89 54 L86 80 C84 95, 73 102, 60 102 C47 102, 36 95, 34 80 Z" fill="#0F172A" stroke="#F8FAFC" stroke-width="2.5" />
-              <path d="M33 56 C33 41, 87 41, 87 56 L82 65 C75 58, 45 58, 38 65 Z" fill="#F8FAFC" />
-              <!-- Минималистичные глаза -->
-              <circle cx="46" cy="70" r="3.5" fill="#F8FAFC" />
-              <circle cx="74" cy="70" r="3.5" fill="#F8FAFC" />
-              <!-- Геометрический нос -->
-              <path d="M54 81 L66 81 L60 88 Z" fill="#FBBF24" />
-            </svg>
-          </div>
+      <div class="auto-scroll flex flex-col items-center justify-center px-6 py-8 text-center relative z-10">
+        <!-- Минималистичный геометрический логотип медоеда с золотой короной -->
+        <div class="animate-float mb-6">
+          <svg width="112" height="112" viewBox="0 0 112 112" fill="none" xmlns="http://www.w3.org/2000/svg" class="drop-shadow-[0_12px_28px_rgba(99,102,241,0.35)]">
+            <!-- Фон-бейдж -->
+            <rect x="8" y="8" width="96" height="96" rx="28" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+            <!-- Корона -->
+            <path d="M36 33L41 21L56 29L71 21L76 33H36Z" fill="#fbbf24"/>
+            <rect x="36" y="34" width="40" height="4" rx="2" fill="#f59e0b"/>
+            <!-- Уши -->
+            <circle cx="33" cy="52" r="8" fill="#f8fafc"/>
+            <circle cx="79" cy="52" r="8" fill="#f8fafc"/>
+            <!-- Голова медоеда (минимализм) -->
+            <path d="M32 58C32 45 43 40 56 40C69 40 80 45 80 58C80 73 68 84 56 84C44 84 32 73 32 58Z" fill="#0f172a"/>
+            <!-- Светлая «шапочка» -->
+            <path d="M34 52C36 44 45 40 56 40C67 40 76 44 78 52C70 49 63 48 56 48C49 48 42 49 34 52Z" fill="#f8fafc"/>
+            <!-- Глаза -->
+            <circle cx="46" cy="61" r="3" fill="#f8fafc"/>
+            <circle cx="66" cy="61" r="3" fill="#f8fafc"/>
+            <!-- Нос -->
+            <path d="M51 70C51 67.8 53.2 66.5 56 66.5C58.8 66.5 61 67.8 61 70C61 72.2 58.8 74 56 74C53.2 74 51 72.2 51 70Z" fill="#f8fafc"/>
+          </svg>
         </div>
 
-        <h1 class="text-2xl font-extrabold tracking-tight leading-snug mb-3">
-          Собери свою<br />креативную профессию
+        <div class="inline-flex items-center gap-1.5 bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 text-[11px] font-semibold px-3 py-1 rounded-full mb-4">
+          <span>✨</span> Твой AI-ментор в креативе
+        </div>
+
+        <h1 class="text-2xl font-extrabold tracking-tight leading-tight mb-3">
+          Пробуй разное.<br/>Создавай себя.
         </h1>
-        <p class="text-sm text-indigo-100/80 leading-relaxed max-w-[300px]">
-          Не нужно выбирать что-то одно и на всю жизнь — пробуй разное и формируй свою профессиональную идентичность
+
+        <p class="text-sm text-slate-300 leading-relaxed max-w-[290px]">
+          Не нужно выбирать что-то одно и на всю жизнь — пробуй разное и формируй свою профессиональную идентичность.
         </p>
       </div>
 
-      <div class="relative z-10 w-full space-y-3">
-        <button onclick="startOnboarding()" class="w-full py-4 rounded-2xl font-extrabold text-sm text-slate-950 bg-gradient-to-r from-amber-300 via-amber-400 to-yellow-300 hover:brightness-105 shadow-xl shadow-amber-500/20 transition-all active:scale-[0.98]">
+      <div class="p-5 relative z-10 shrink-0">
+        <button onclick="startOnboarding()" class="w-full py-4 rounded-2xl font-extrabold text-sm bg-gradient-to-r from-indigo-500 to-violet-500 hover:from-indigo-400 hover:to-violet-400 text-white shadow-lg shadow-indigo-600/30 active:scale-[0.98] transition-all">
           Старт →
         </button>
-        <p class="text-center text-[11px] text-slate-400">
-          Персональный маршрут за 1 минуту • без лишних курсов
-        </p>
       </div>
     </div>
 
     <!-- ЭКРАН 1: ОНБОРДИНГ (4 ШАГА) -->
-    <div id="screen-onboarding" class="hidden flex-1 min-h-0 flex-col bg-white overflow-hidden">
-      <div class="px-5 pt-4 sm:pt-6 pb-3 shrink-0">
-        <div class="flex items-center justify-between gap-2 mb-3">
-          <button id="btn-back" onclick="prevStep()" class="text-sm font-medium text-slate-500 hover:text-slate-900 invisible shrink-0">← Назад</button>
-          <span id="step-indicator" class="text-xs font-semibold text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full shrink-0">Шаг 1 из 4</span>
-          <div class="w-12 shrink-0"></div>
+    <div id="screen-onboarding" class="hidden flex-1 flex-col bg-white overflow-hidden">
+      <div class="px-5 pt-5 pb-3 shrink-0">
+        <div class="flex items-center justify-between mb-3">
+          <button id="btn-back" onclick="prevStep()" class="text-sm font-medium text-slate-500 hover:text-slate-900 invisible">← Назад</button>
+          <span id="step-indicator" class="text-xs font-semibold text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full">Шаг 1 из 4</span>
+          <div class="w-12"></div>
         </div>
         <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
           <div id="onboarding-progress" class="bg-indigo-600 h-full transition-all duration-300" style="width: 25%"></div>
         </div>
       </div>
 
-      <div id="onboarding-content" class="auto-scroll hide-scrollbar px-5 py-3 min-w-0"></div>
+      <div id="onboarding-content" class="auto-scroll px-5 py-3"></div>
 
-      <div class="p-4 sm:p-5 border-t border-slate-100 bg-white shrink-0">
+      <div class="p-4 border-t border-slate-100 bg-white shrink-0">
         <button id="btn-next" onclick="nextStep()" class="w-full py-3.5 rounded-2xl font-semibold text-white bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-400 transition-colors">
           Дальше
         </button>
@@ -347,100 +339,149 @@
     </div>
 
     <!-- ЭКРАН 1.5: СБОРКА МАРШРУТА -->
-    <div id="screen-loading" class="hidden flex-1 min-h-0 flex-col items-center justify-center bg-slate-950 text-white px-6 sm:px-8 py-8 text-center overflow-y-auto overflow-x-hidden auto-scroll">
-      <div class="w-16 h-16 rounded-2xl bg-indigo-600/20 border border-indigo-500/40 flex items-center justify-center text-3xl mb-6 animate-pulse shrink-0">
+    <div id="screen-loading" class="hidden flex-1 flex-col items-center justify-center bg-slate-950 text-white px-8 text-center">
+      <div class="w-16 h-16 rounded-2xl bg-indigo-600/20 border border-indigo-500/40 flex items-center justify-center text-3xl mb-6 animate-pulse">
         ✨
       </div>
       <h2 class="text-xl font-bold mb-2">Собираем твой маршрут</h2>
-      <p id="loading-sub" class="text-sm text-slate-400 mb-6 max-w-full">AI-ментор анализирует интересы и подбирает практику без лишних курсов…</p>
-      <div class="w-48 max-w-full h-1.5 bg-slate-800 rounded-full overflow-hidden shrink-0">
+      <p id="loading-sub" class="text-sm text-slate-400 mb-6">AI-ментор анализирует цели и подбирает практику без лишних курсов…</p>
+      <div class="w-48 h-1.5 bg-slate-800 rounded-full overflow-hidden">
         <div id="loading-bar" class="h-full bg-indigo-500 transition-all duration-500" style="width: 20%"></div>
       </div>
     </div>
 
     <!-- ОСНОВНОЕ ПРИЛОЖЕНИЕ -->
-    <div id="screen-main" class="hidden flex-1 min-h-0 flex-col overflow-hidden">
+    <div id="screen-main" class="hidden flex-1 flex-col overflow-hidden">
       <!-- Вкладка: МАРШРУТ -->
-      <div id="tab-route" class="auto-scroll hide-scrollbar px-4 pt-4 sm:pt-5 pb-24 min-w-0">
+      <div id="tab-route" class="auto-scroll px-4 pt-5 pb-24">
         <div class="flex items-center justify-between gap-2 mb-4">
           <div class="min-w-0">
-            <p class="text-xs font-semibold text-indigo-600 uppercase tracking-wide">Твой маршрут</p>
-            <h1 class="text-xl font-extrabold text-slate-900 truncate">Креативный трек</h1>
+            <p class="text-[11px] font-semibold text-indigo-600 uppercase tracking-wide">Твой маршрут</p>
+            <h1 id="route-title" class="text-xl font-extrabold text-slate-900 truncate">Креативный трек</h1>
           </div>
-          <div class="bg-amber-50 border border-amber-200 text-amber-800 px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1 shrink-0">
+          <div class="shrink-0 bg-amber-50 border border-amber-200 text-amber-800 px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1">
             <span>⚡</span> <span id="xp-badge">140 XP</span>
           </div>
         </div>
 
-        <!-- Выбранные цели и интересы -->
+        <!-- Краткое резюме выбора -->
         <div class="bg-white border border-slate-200 rounded-2xl p-3.5 mb-4 shadow-sm">
-          <div class="text-[11px] font-semibold text-slate-400 uppercase mb-1.5">Собрано AI-ментором под твою цель</div>
-          <div id="route-summary-goal" class="text-sm font-semibold text-slate-800 mb-2"></div>
+          <div class="text-[11px] font-semibold text-slate-400 uppercase mb-1">Собрано под твою цель</div>
+          <div id="route-summary-goal" class="text-xs font-bold text-slate-800 mb-2"></div>
           <div id="route-summary-tags" class="flex flex-wrap gap-1.5"></div>
         </div>
 
         <!-- Геймификация: социальное доказательство -->
         <div class="grid grid-cols-2 gap-2.5 mb-5">
-          <div class="bg-indigo-600 text-white rounded-2xl p-3">
-            <div class="text-[11px] text-indigo-100 mb-1 flex items-center gap-1">
-              <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block animate-ping"></span> Онлайн сейчас
+          <div class="bg-indigo-600 text-white rounded-2xl p-3 min-w-0">
+            <div class="text-[10px] text-indigo-100 mb-1 flex items-center gap-1">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block animate-ping shrink-0"></span> Онлайн сейчас
             </div>
-            <div class="text-sm font-bold leading-snug">355 человек смотрят этот урок вместе с тобой</div>
+            <div class="text-xs font-bold leading-snug">355 человек проходят этот маршрут вместе с тобой</div>
           </div>
-          <div class="bg-emerald-50 border border-emerald-200 text-emerald-950 rounded-2xl p-3">
-            <div class="text-[11px] text-emerald-700 font-semibold mb-1">Твой темп</div>
-            <div class="text-sm font-bold leading-snug">На 40% больше уроков, чем большинство!</div>
+          <div class="bg-emerald-50 border border-emerald-200 text-emerald-950 rounded-2xl p-3 min-w-0">
+            <div class="text-[10px] text-emerald-700 font-semibold mb-1">Твой темп</div>
+            <div class="text-xs font-bold leading-snug">На 40% быстрее среднего по потоку!</div>
           </div>
         </div>
 
-        <h2 class="text-sm font-bold text-slate-800 mb-3">Программа обучения</h2>
+        <h2 class="text-sm font-bold text-slate-800 mb-3">Твои 4 шага</h2>
         <div id="lessons-list" class="space-y-3"></div>
 
-        <!-- Пасхалка внизу маршрута -->
-        <div class="mt-8 text-center">
+        <!-- Блок групповой практики внизу маршрута -->
+        <div class="mt-5 bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 text-white rounded-3xl p-4 shadow-lg text-center">
+          <div class="text-2xl mb-1.5">👥</div>
+          <p class="text-sm font-bold leading-snug mb-3">
+            Практикуйся в группе с живыми людьми и получай обратную связь от экспертов!
+          </p>
+          <button onclick="openModal('modal-group')" class="w-full py-3 rounded-2xl bg-white text-indigo-700 font-extrabold text-xs shadow hover:bg-indigo-50 active:scale-[0.98] transition-all">
+            Присоединиться
+          </button>
+        </div>
+
+        <!-- Пасхалка -->
+        <div class="mt-6 text-center">
           <button onclick="findEasterEgg('route')" class="text-[11px] text-slate-400 hover:text-indigo-600 transition-colors">
-            Сделано с мягкой методологией • жми, если читаешь до конца 👀
+            Сделано с мягкой методологией • жми, если дошёл до конца 👀
           </button>
         </div>
       </div>
 
       <!-- Вкладка: AI-МЕНТОР -->
-      <div id="tab-chat" class="hidden flex-1 min-h-0 flex-col overflow-hidden bg-white">
-        <div class="px-4 py-3.5 border-b border-slate-100 flex items-center gap-3 shrink-0 min-w-0">
-          <div class="w-10 h-10 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shrink-0">AI</div>
+      <div id="tab-chat" class="hidden flex-1 flex-col overflow-hidden bg-white">
+        <div class="px-4 py-3 border-b border-slate-100 flex items-center gap-3 shrink-0">
+          <div class="w-9 h-9 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold text-sm shrink-0">AI</div>
           <div class="min-w-0">
-            <div class="text-sm font-bold text-slate-900 truncate">AI-ментор</div>
-            <div class="text-xs text-emerald-600 font-medium flex items-center gap-1 truncate">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span> Доступ ко всей базе курсов
+            <div class="text-sm font-bold text-slate-900">AI-ментор</div>
+            <div class="text-[11px] text-emerald-600 font-medium flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Доступ ко всей базе курсов
             </div>
           </div>
         </div>
 
-        <div id="chat-messages" class="auto-scroll hide-scrollbar p-4 space-y-3 pb-6 bg-slate-50 min-w-0"></div>
+        <div id="chat-messages" class="auto-scroll p-4 space-y-3 bg-slate-50"></div>
 
-        <!-- Быстрые подсказки -->
         <div class="px-3 py-2 bg-white border-t border-slate-100 flex gap-2 overflow-x-auto hide-scrollbar shrink-0">
           <button onclick="sendQuickPrompt('Хочу сменить нишу и монетизировать визуал')" class="shrink-0 text-xs bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-700 px-3 py-1.5 rounded-full font-medium">Хочу сменить нишу</button>
           <button onclick="sendQuickPrompt('Добавь урок про быстрый проект в портфолио')" class="shrink-0 text-xs bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-700 px-3 py-1.5 rounded-full font-medium">Нужен проект в портфолио</button>
           <button onclick="sendQuickPrompt('Как быстрее получить звание Медоед?')" class="shrink-0 text-xs bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-700 px-3 py-1.5 rounded-full font-medium">Про звание Медоед</button>
         </div>
 
-        <form onsubmit="handleChatSubmit(event)" class="p-3 bg-white border-t border-slate-100 flex gap-2 shrink-0 min-w-0" style="padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));">
+        <form onsubmit="handleChatSubmit(event)" class="p-3 bg-white border-t border-slate-100 flex gap-2 mb-[64px] shrink-0">
           <input id="chat-input" type="text" placeholder="Напиши честно, что думаешь…" class="flex-1 min-w-0 bg-slate-100 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
-          <button type="submit" class="bg-indigo-600 text-white px-4 rounded-xl text-sm font-semibold hover:bg-indigo-700 shrink-0">→</button>
+          <button type="submit" class="shrink-0 bg-indigo-600 text-white px-4 rounded-xl text-sm font-semibold hover:bg-indigo-700">→</button>
         </form>
       </div>
 
-      <!-- Вкладка: ПРОФИЛЬ -->
-      <div id="tab-profile" class="hidden auto-scroll hide-scrollbar px-4 pt-4 sm:pt-5 pb-24 min-w-0">
+      <!-- Вкладка: ПРОФИЛЬ + ВХОД ЧЕРЕЗ TELEGRAM -->
+      <div id="tab-profile" class="hidden auto-scroll px-4 pt-5 pb-24">
+        <!-- Блок Личного кабинета / Telegram Login -->
+        <div class="bg-white border border-slate-200 rounded-3xl p-4 mb-4 shadow-sm">
+          <div id="tg-logged-out">
+            <div class="flex items-start gap-3 mb-3">
+              <div class="w-10 h-10 rounded-2xl bg-sky-50 text-sky-500 flex items-center justify-center text-xl shrink-0">✈️</div>
+              <div class="min-w-0">
+                <div class="text-sm font-bold text-slate-900">Вход в личный кабинет</div>
+                <div class="text-xs text-slate-500 leading-snug">Сохрани свой маршрут и XP в 1 клик через Telegram</div>
+              </div>
+            </div>
+            <!-- Контейнер, в который загружается официальный Telegram Login Widget -->
+            <div id="tg-login-container" class="flex justify-center py-1 min-h-[40px]"></div>
+            <p id="tg-widget-hint" class="text-[10px] text-slate-400 text-center mt-2">
+              Работает на домене, привязанном к @kubrikschool_bot
+            </p>
+          </div>
+
+          <div id="tg-logged-in" class="hidden">
+            <div class="flex items-center gap-3">
+              <img id="tg-user-photo" src="" alt="" class="hidden w-12 h-12 rounded-full object-cover border-2 border-indigo-200 shrink-0" />
+              <div id="tg-user-initials" class="w-12 h-12 rounded-full bg-indigo-600 text-white font-bold flex items-center justify-center text-sm shrink-0">TG</div>
+              <div class="min-w-0 flex-1">
+                <div id="tg-user-name" class="text-sm font-extrabold text-slate-900 truncate"></div>
+                <div id="tg-user-username" class="text-xs text-indigo-600 font-medium truncate"></div>
+              </div>
+              <span class="shrink-0 bg-emerald-50 text-emerald-700 text-[10px] font-bold px-2 py-1 rounded-full">✓ Вход</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2 mt-3">
+              <button onclick="syncProgressToGAS()" class="py-2 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-bold hover:bg-indigo-100">
+                Синхронизировать
+              </button>
+              <button onclick="logoutTelegram()" class="py-2 rounded-xl bg-slate-100 text-slate-600 text-xs font-semibold hover:bg-slate-200">
+                Выйти
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Карточка звания Медоед -->
         <div class="bg-gradient-to-br from-slate-900 to-indigo-950 text-white rounded-3xl p-5 mb-5 shadow-lg relative overflow-hidden">
-          <div class="flex items-start justify-between relative z-10">
-            <div>
+          <div class="flex items-start justify-between relative z-10 gap-3">
+            <div class="min-w-0">
               <div class="text-[11px] uppercase tracking-wider text-indigo-300 font-semibold mb-1">Текущее звание</div>
               <h2 class="text-2xl font-extrabold mb-1">Медоед</h2>
               <p class="text-xs text-slate-300">Это было непросто! Тебе открыты бонусы.</p>
             </div>
-            <button onclick="findEasterEgg('badger')" class="w-14 h-14 rounded-2xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-3xl transition-transform active:scale-90" title="Нажми на меня">
+            <button onclick="findEasterEgg('badger')" class="w-14 h-14 shrink-0 rounded-2xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-3xl transition-transform active:scale-90" title="Нажми на меня">
               🦡
             </button>
           </div>
@@ -469,7 +510,7 @@
           <div>
             <div class="flex justify-between text-xs font-semibold mb-1">
               <span>Нашел пасхалок в материалах</span>
-              <span class="text-emerald-600" id="egg-count">5 / 5</span>
+              <span class="text-emerald-600">5 / 5</span>
             </div>
             <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-emerald-500 w-full"></div></div>
           </div>
@@ -478,284 +519,54 @@
         <h3 class="text-sm font-bold text-slate-900 mb-3">Твои открытые награды</h3>
         <div class="grid grid-cols-1 gap-2.5 mb-5">
           <div class="bg-white border border-slate-200 rounded-2xl p-3.5 flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center text-xl">🎁</div>
-            <div class="flex-1">
+            <div class="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center text-xl shrink-0">🎁</div>
+            <div class="min-w-0 flex-1">
               <div class="text-sm font-bold text-slate-900">Скидка 20% на подписку</div>
               <div class="text-xs text-slate-500">Промокод: MEDOED20</div>
             </div>
           </div>
           <div class="bg-white border border-slate-200 rounded-2xl p-3.5 flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center text-xl">💬</div>
-            <div class="flex-1">
+            <div class="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center text-xl shrink-0">💬</div>
+            <div class="min-w-0 flex-1">
               <div class="text-sm font-bold text-slate-900">Личная консультация с экспертом</div>
               <div class="text-xs text-slate-500">Доступно 1 бронирование (30 мин)</div>
             </div>
           </div>
           <div class="bg-white border border-slate-200 rounded-2xl p-3.5 flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center text-xl">👕</div>
-            <div class="flex-1">
+            <div class="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center text-xl shrink-0">👕</div>
+            <div class="min-w-0 flex-1">
               <div class="text-sm font-bold text-slate-900">Доступ к закрытому мерчу</div>
               <div class="text-xs text-slate-500">Худи и стикерпак «Медоед»</div>
             </div>
           </div>
         </div>
 
-        <h3 class="text-sm font-bold text-slate-900 mb-3">Трекер soft skills</h3>
-        <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-2.5">
-          <div class="flex justify-between text-xs"><span>Самопрезентация</span><span class="font-bold text-slate-700">68%</span></div>
-          <div class="w-full h-1.5 bg-slate-100 rounded-full"><div class="h-full bg-violet-500 rounded-full" style="width:68%"></div></div>
-          <div class="flex justify-between text-xs pt-1"><span>Работа с обратной связью</span><span class="font-bold text-slate-700">84%</span></div>
-          <div class="w-full h-1.5 bg-slate-100 rounded-full"><div class="h-full bg-violet-500 rounded-full" style="width:84%"></div></div>
-        </div>
-
-        <button onclick="resetOnboarding()" class="w-full mt-5 py-3 text-xs font-semibold text-slate-500 hover:text-slate-900 bg-slate-100 rounded-xl">
+        <button onclick="resetOnboarding()" class="w-full py-3 text-xs font-semibold text-slate-500 hover:text-slate-900 bg-slate-100 rounded-xl">
           Пройти онбординг-тест заново
         </button>
       </div>
 
       <!-- Нижняя навигация -->
-      <nav class="shrink-0 bg-white/95 backdrop-blur border-t border-slate-200 px-4 sm:px-6 py-2.5 flex justify-between items-center gap-2 z-30" style="padding-bottom: calc(0.625rem + env(safe-area-inset-bottom));">
-        <button onclick="switchTab('route')" id="nav-route" class="flex-1 min-w-0 flex flex-col items-center gap-1 text-indigo-600 font-semibold text-[11px]">
-          <span class="text-lg">🧭</span> <span class="truncate">Маршрут</span>
+      <nav class="absolute bottom-0 left-0 right-0 bg-white/95 backdrop-blur border-t border-slate-200 px-6 py-2.5 flex justify-between items-center z-30" style="padding-bottom: max(10px, env(safe-area-inset-bottom, 0px));">
+        <button onclick="switchTab('route')" id="nav-route" class="flex flex-col items-center gap-1 text-indigo-600 font-semibold text-[11px]">
+          <span class="text-lg leading-none">🧭</span> Маршрут
         </button>
-        <button onclick="switchTab('chat')" id="nav-chat" class="flex-1 min-w-0 flex flex-col items-center gap-1 text-slate-400 font-medium text-[11px]">
-          <span class="text-lg">🤖</span> <span class="truncate">AI-ментор</span>
+        <button onclick="switchTab('chat')" id="nav-chat" class="flex flex-col items-center gap-1 text-slate-400 font-medium text-[11px]">
+          <span class="text-lg leading-none">🤖</span> AI-ментор
         </button>
-        <button onclick="switchTab('profile')" id="nav-profile" class="flex-1 min-w-0 flex flex-col items-center gap-1 text-slate-400 font-medium text-[11px]">
-          <span class="text-lg">🦡</span> <span class="truncate">Профиль</span>
+        <button onclick="switchTab('profile')" id="nav-profile" class="flex flex-col items-center gap-1 text-slate-400 font-medium text-[11px]">
+          <span class="text-lg leading-none">🦡</span> Профиль
         </button>
       </nav>
     </div>
   </div>
 
   <script>
-    const INTERESTS = [
-      'Дизайн',
-      'Фотография',
-      'Видео и монтаж',
-      'Продюсирование',
-      'Интересно все!'
-    ];
+    // ====== НАСТРОЙКИ TELEGRAM + GOOGLE APPS SCRIPT ======
+    const GAS_URL = 'https://script.google.com/macros/s/AKfycbzDHvxni8VSGTdeo4euP6Y_nvY9GjQlK5Ks2ZXcBOU1jt3uSoJaGj47fE9418qzUT13LQ/exec';
+    const TG_BOT_USERNAME = 'kubrikschool_bot';
 
-    const TRACKS = {
-      'Дизайн': [
-        {
-          id: 'd1',
-          stepLabel: 'Шаг 1 • Мини-интервью',
-          title: 'Мини-интервью',
-          subtitle: 'Цель: выявить опыт, направления которые интересны, текущий уровень знаний через мини-тест викторину.',
-          hint: 'Предположение: пользователю интересно создавать дизайн сайтов и интерфейсов.',
-          action: 'Пройти мини-тест викторину',
-          done: false,
-          open: true
-        },
-        {
-          id: 'd2',
-          stepLabel: 'Шаг 2 • Мини-курс',
-          title: 'Мини-курс «Основы веб дизайна»',
-          subtitle: 'Сетка, типографика, иерархия и композиция современных сайтов — без воды и перегруза.',
-          hint: '',
-          action: 'Изучить уроки мини-курса',
-          done: false,
-          open: false
-        },
-        {
-          id: 'd3',
-          stepLabel: 'Шаг 3 • Практика',
-          title: 'Практика «Главный экран сайта в Figma»',
-          subtitle: 'Соберёшь свой первый рабочий экран сайта с заголовком, визуалом и кнопкой действия.',
-          hint: '',
-          action: 'Открыть бриф и собрать макет',
-          done: false,
-          open: false
-        },
-        {
-          id: 'd4',
-          stepLabel: 'Шаг 4 • Разбор',
-          title: 'Проверка практического задания и обратная связь',
-          subtitle: 'Куратор и AI-ментор разберут твой макет, подскажут, что усилить, и помогут положить кейс в портфолио.',
-          hint: '',
-          action: 'Отправить работу на проверку',
-          done: false,
-          open: false
-        }
-      ],
-      'Фотография': [
-        {
-          id: 'f1',
-          stepLabel: 'Шаг 1 • Мини-интервью',
-          title: 'Мини-интервью',
-          subtitle: 'Цель: выявить опыт, направления которые интересны, текущий уровень знаний через мини-тест викторину.',
-          hint: 'Предположение: уровень начинающего фотографа без опыта съемки на фотоаппарат, хочет делать классные фотографии на телефон, интересен женский портрет.',
-          action: 'Пройти мини-тест викторину',
-          done: false,
-          open: true
-        },
-        {
-          id: 'f2',
-          stepLabel: 'Шаг 2 • Мини-курс',
-          title: 'Мини-курс «Основы фотографии»',
-          subtitle: 'Свет, композиция, ракурс и работа с моделью при съёмке на смартфон.',
-          hint: '',
-          action: 'Изучить уроки мини-курса',
-          done: false,
-          open: false
-        },
-        {
-          id: 'f3',
-          stepLabel: 'Шаг 3 • Практика',
-          title: 'Практика «Съемка в разных режимах камеры»',
-          subtitle: 'Потренируешь портретный режим, экспозицию, фокус и серию живых кадров при естественном свете.',
-          hint: '',
-          action: 'Снять серию кадров',
-          done: false,
-          open: false
-        },
-        {
-          id: 'f4',
-          stepLabel: 'Шаг 4 • Разбор',
-          title: 'Проверка практического задания и обратная связь',
-          subtitle: 'Разбор твоих лучших портретов с конкретными советами по свету, позированию и лёгкой обработке.',
-          hint: '',
-          action: 'Отправить фото на разбор',
-          done: false,
-          open: false
-        }
-      ],
-      'Видео и монтаж': [
-        {
-          id: 'v1',
-          stepLabel: 'Шаг 1 • Мини-интервью',
-          title: 'Мини-интервью',
-          subtitle: 'Цель: выявить опыт, направления которые интересны, текущий уровень знаний через мини-тест викторину.',
-          hint: 'Предположение: пользователю интересно создавать короткие ролики.',
-          action: 'Пройти мини-тест викторину',
-          done: false,
-          open: true
-        },
-        {
-          id: 'v2',
-          stepLabel: 'Шаг 2 • Мини-курс',
-          title: 'Мини-курс «Основы съемки коротких роликов»',
-          subtitle: 'Хук первых 2 секунд, динамика планов, чистый звук и ритм монтажа для Reels/Shorts.',
-          hint: '',
-          action: 'Изучить уроки мини-курса',
-          done: false,
-          open: false
-        },
-        {
-          id: 'v3',
-          stepLabel: 'Шаг 3 • Практика',
-          title: 'Практика «Съемка и монтаж короткого ролика»',
-          subtitle: 'Снимешь 5–7 кадров по простому сценарию и соберёшь динамичный ролик до 20 секунд.',
-          hint: '',
-          action: 'Собрать первый ролик',
-          done: false,
-          open: false
-        },
-        {
-          id: 'v4',
-          stepLabel: 'Шаг 4 • Разбор',
-          title: 'Проверка практического задания и обратная связь',
-          subtitle: 'Оценка темпа, склеек, удержания внимания и рекомендации, как довести ролик до уровня портфолио.',
-          hint: '',
-          action: 'Отправить ролик на проверку',
-          done: false,
-          open: false
-        }
-      ],
-      'Продюсирование': [
-        {
-          id: 'p1',
-          stepLabel: 'Шаг 1 • Мини-интервью',
-          title: 'Мини-интервью',
-          subtitle: 'Цель: выявить опыт, направления которые интересны, текущий уровень знаний через мини-тест викторину.',
-          hint: 'Предположение: пользователь хочет продюсировать и создавать контент для бизнеса.',
-          action: 'Пройти мини-тест викторину',
-          done: false,
-          open: true
-        },
-        {
-          id: 'p2',
-          stepLabel: 'Шаг 2 • Мини-курс',
-          title: 'Мини-курс «Основы продюсирования рекламного контента»',
-          subtitle: 'Как соединить задачу бизнеса, креатив, команду и бюджет в сильный рекламный проект.',
-          hint: '',
-          action: 'Изучить уроки мини-курса',
-          done: false,
-          open: false
-        },
-        {
-          id: 'p3',
-          stepLabel: 'Шаг 3 • Практика',
-          title: 'Практика «Разработка креативной идеи»',
-          subtitle: 'Сформулируешь 3 концепции рекламного контента для реального бренда и упакуешь одну в мини-питч.',
-          hint: '',
-          action: 'Упаковать креативную идею',
-          done: false,
-          open: false
-        },
-        {
-          id: 'p4',
-          stepLabel: 'Шаг 4 • Разбор',
-          title: 'Проверка практического задания и обратная связь',
-          subtitle: 'Разбор идеи с точки зрения бизнеса, охвата и реализуемости + правки перед презентацией клиенту.',
-          hint: '',
-          action: 'Отправить питч на проверку',
-          done: false,
-          open: false
-        }
-      ],
-      'Интересно все!': [
-        {
-          id: 'a1',
-          stepLabel: 'Шаг 1 • Мини-интервью',
-          title: 'Мини-интервью',
-          subtitle: 'Цель: выявить опыт, направления которые интересны, текущий уровень знаний через мини-тест викторину.',
-          hint: '',
-          action: 'Пройти мини-тест викторину',
-          done: false,
-          open: true
-        },
-        {
-          id: 'a2',
-          stepLabel: 'Шаг 2 • Мини-курс',
-          title: 'Мини-курс «Целеполагание»',
-          subtitle: 'Как превратить широкий интерес в ясные цели на 30 дней без выгорания и расфокуса.',
-          hint: '',
-          action: 'Изучить уроки мини-курса',
-          done: false,
-          open: false
-        },
-        {
-          id: 'a3',
-          stepLabel: 'Шаг 3 • Практика',
-          title: 'Практика «Выбор ниши»',
-          subtitle: 'Сравнишь 2–3 креативных направления на коротких тест-драйвах и выберешь свой первый трек.',
-          hint: '',
-          action: 'Пройти практику выбора ниши',
-          done: false,
-          open: false
-        },
-        {
-          id: 'a4',
-          stepLabel: 'Шаг 4 • Разбор',
-          title: 'Проверка задания и обратная связь',
-          subtitle: 'Разбор твоих выводов и составление следующего шага с AI-ментором и куратором.',
-          hint: '',
-          action: 'Отправить задание на проверку',
-          done: false,
-          open: false
-        }
-      ]
-    };
-
-    const LEVELS = [
-      { id: 'zero', title: 'Полный ноль', desc: 'Только присматриваюсь к креативным профессиям' },
-      { id: 'try', title: 'Пробовал(а) понемногу', desc: 'Делал(а) задачи для себя, но без системы' },
-      { id: 'mid', title: 'Есть опыт в смежной сфере', desc: 'Хочу пересобрать навыки и вырасти в доходе' }
-    ];
-
+    // ====== ДАННЫЕ ОНБОРДИНГА ======
     const GOALS = [
       'Хочу работать на себя',
       'Смена профессии',
@@ -764,22 +575,170 @@
       'Для себя, хобби'
     ];
 
-    const PACES = [
-      { id: '15m', title: '15–20 минут в день', desc: 'Мягкий старт без выгорания' },
-      { id: '45m', title: '45 минут в день', desc: 'Первый проект в портфолио уже за 3 дня' },
-      { id: '2h', title: '2+ часа в день', desc: 'Интенсивный рывок к новой нише' }
+    const INTERESTS = [
+      'Дизайн',
+      'Фотография',
+      'Видео и монтаж',
+      'Продюсирование',
+      'Интересно все!'
     ];
+
+    const LEVELS = [
+      { id: 'Полный ноль', title: 'Полный ноль', desc: 'Только присматриваюсь к креативным профессиям' },
+      { id: 'Пробовал(а) понемногу', title: 'Пробовал(а) понемногу', desc: 'Делал(а) задачи для себя, но без системы' },
+      { id: 'Есть опыт в смежной сфере', title: 'Есть опыт в смежной сфере', desc: 'Хочу пересобрать навыки и вырасти в доходе' }
+    ];
+
+    const PACES = [
+      { id: '15–20 минут в день', title: '15–20 минут в день', desc: 'Мягкий старт без выгорания' },
+      { id: '45 минут в день', title: '45 минут в день', desc: 'Первый проект в портфолио уже за 3 дня' },
+      { id: '2+ часа в день', title: '2+ часа в день', desc: 'Интенсивный рывок к новой нише' }
+    ];
+
+    const ROUTES_BY_INTEREST = {
+      'Дизайн': [
+        {
+          id: 'd1', tag: 'Шаг 1 • Мини-интервью', title: 'Мини-интервью',
+          theory: 'Выявить опыт, направления, которые интересны, и текущий уровень знаний через мини-тест викторину.',
+          tool: 'Квиз AI-ментора (5 вопросов)',
+          action: 'Предположим, тебе интересно создавать дизайн сайтов и интерфейсов.'
+        },
+        {
+          id: 'd2', tag: 'Шаг 2 • Мини-курс', title: 'Мини-курс «Основы веб дизайна»',
+          theory: 'Сетка, визуальная иерархия, типографика и контраст для понятных и современных сайтов.',
+          tool: 'Краткий конспект + разбор удачных лендингов',
+          action: 'Пройди 4 коротких урока по 5 минут и зафиксируй 3 правила композиции.'
+        },
+        {
+          id: 'd3', tag: 'Шаг 3 • Практика', title: 'Практика «Главный экран сайта в Figma»',
+          theory: 'Как собрать первый экран, который сразу объясняет ценность продукта и ведёт к целевому действию.',
+          tool: 'Figma + готовый UI-кит',
+          action: 'Сверстай главный экран лендинга и подготовь ссылку на макет.'
+        },
+        {
+          id: 'd4', tag: 'Шаг 4 • Обратная связь', title: 'Проверка практического задания и обратная связь',
+          theory: 'Разбор отступов, шрифтов, контрастов и логики кнопок.',
+          tool: 'Чеклист самопроверки + комментарий эксперта',
+          action: 'Внеси правки по обратной связи и сохрани первый кейс в портфолио.'
+        }
+      ],
+      'Фотография': [
+        {
+          id: 'p1', tag: 'Шаг 1 • Мини-интервью', title: 'Мини-интервью',
+          theory: 'Выявить опыт, направления и текущий уровень знаний через мини-тест викторину.',
+          tool: 'Квиз AI-ментора',
+          action: 'Предположим, ты начинающий фотограф, снимаешь на телефон и тебе интересен женский портрет.'
+        },
+        {
+          id: 'p2', tag: 'Шаг 2 • Мини-курс', title: 'Мини-курс «Основы фотографии»',
+          theory: 'Свет от окна, композиция, ракурсы и работа с моделью без дорогого оборудования.',
+          tool: 'Камера смартфона + гайд по позам',
+          action: 'Изучи 4 базовые схемы естественного света.'
+        },
+        {
+          id: 'p3', tag: 'Шаг 3 • Практика', title: 'Практика «Съемка в разных режимах камеры»',
+          theory: 'Сравнение портретного режима, экспокоррекции и разных фокусных расстояний.',
+          tool: 'Смартфон + базовый редактор',
+          action: 'Сделай серию из 6 портретов в разных режимах камеры.'
+        },
+        {
+          id: 'p4', tag: 'Шаг 4 • Обратная связь', title: 'Проверка практического задания и обратная связь',
+          theory: 'Разбор света на лице, кадрирования и цветокоррекции.',
+          tool: 'Комментарий эксперта-фотографа',
+          action: 'Выбери лучший кадр серии и доведи обработку до финала.'
+        }
+      ],
+      'Видео и монтаж': [
+        {
+          id: 'v1', tag: 'Шаг 1 • Мини-интервью', title: 'Мини-интервью',
+          theory: 'Выявить опыт, направления и текущий уровень знаний через мини-тест викторину.',
+          tool: 'Квиз AI-ментора',
+          action: 'Предположим, тебе интересно создавать динамичные короткие ролики.'
+        },
+        {
+          id: 'v2', tag: 'Шаг 2 • Мини-курс', title: 'Мини-курс «Основы съемки коротких роликов»',
+          theory: 'Хук в первые 2 секунды, смена планов, ритм и удержание внимания.',
+          tool: 'Шаблон раскадровки на 15–30 секунд',
+          action: 'Собери идею и список кадров для своего первого ролика.'
+        },
+        {
+          id: 'v3', tag: 'Шаг 3 • Практика', title: 'Практика «Съемка и монтаж короткого ролика»',
+          theory: 'Чистая склейка по движению, субтитры и работа с музыкой.',
+          tool: 'CapCut / смартфон',
+          action: 'Смонтируй готовый вертикальный ролик на 20 секунд.'
+        },
+        {
+          id: 'v4', tag: 'Шаг 4 • Обратная связь', title: 'Проверка практического задания и обратная связь',
+          theory: 'Разбор динамики, звука и читаемости титров.',
+          tool: 'Разбор эксперта по видео',
+          action: 'Оптимизируй первые 3 секунды ролика и выложи в портфолио.'
+        }
+      ],
+      'Продюсирование': [
+        {
+          id: 'pr1', tag: 'Шаг 1 • Мини-интервью', title: 'Мини-интервью',
+          theory: 'Выявить опыт, направления и текущий уровень знаний через мини-тест викторину.',
+          tool: 'Квиз AI-ментора',
+          action: 'Предположим, ты хочешь продюсировать и создавать контент для бизнеса.'
+        },
+        {
+          id: 'pr2', tag: 'Шаг 2 • Мини-курс', title: 'Мини-курс «Основы продюсирования рекламного контента»',
+          theory: 'Как бриф переводить в рабочие гипотезы, ролики и охваты для брендов.',
+          tool: 'Шаблон брифа и контент-матрицы',
+          action: 'Определи целевую аудиторию и 3 боли для выбранного бизнеса.'
+        },
+        {
+          id: 'pr3', tag: 'Шаг 3 • Практика', title: 'Практика «Разработка креативной идеи»',
+          theory: 'Методы генерации идей и защита концепции перед заказчиком.',
+          tool: 'Презентация-одностраничник',
+          action: 'Оформи 2 креативные концепции рекламной кампании.'
+        },
+        {
+          id: 'pr4', tag: 'Шаг 4 • Обратная связь', title: 'Проверка практического задания и обратная связь',
+          theory: 'Оценка реализуемости бюджета, метрик и попадания в аудиторию.',
+          tool: 'Фидбек от действующего продюсера',
+          action: 'Доработай идею и сохрани как кейс-концепцию.'
+        }
+      ],
+      'Интересно все!': [
+        {
+          id: 'a1', tag: 'Шаг 1 • Мини-интервью', title: 'Мини-интервью',
+          theory: 'Выявить опыт, направления и текущий уровень знаний через мини-тест викторину.',
+          tool: 'Квиз AI-ментора',
+          action: 'Посмотри на свои сильные стороны без давления выбрать одну профессию навсегда.'
+        },
+        {
+          id: 'a2', tag: 'Шаг 2 • Мини-курс', title: 'Мини-курс «Целеполагание»',
+          theory: 'Как отличать навязанные цели от своих и тестировать гипотезы за неделю.',
+          tool: 'Тетрадь личной стратегии',
+          action: 'Сформулируй 1 конкретную цель на ближайшие 30 дней.'
+        },
+        {
+          id: 'a3', tag: 'Шаг 3 • Практика', title: 'Практика «Выбор ниши»',
+          theory: 'Сочетание интереса, спроса на рынке и скорости первых денег.',
+          tool: 'Матрица выбора ниши',
+          action: 'Выбери 2 направления для быстрого теста и составь план пробы.'
+        },
+        {
+          id: 'a4', tag: 'Шаг 4 • Обратная связь', title: 'Проверка задания и обратная связь',
+          theory: 'Сверим выбранные направления и уберём лишний шум.',
+          tool: 'Разбор ментора',
+          action: 'Зафиксируй первый спринт и начни практику!'
+        }
+      ]
+    };
 
     const state = {
       step: 1,
-      selectedInterest: null,
-      level: null,
       goals: [],
+      interest: null,
+      level: null,
       pace: null,
       xp: 140,
       eggsFound: new Set(),
-      routeSteps: [],
-      aiAddedLessons: [],
+      lessons: [],
+      liveBannerShown: false,
+      tgUser: null,
       messages: [
         {
           role: 'user',
@@ -787,7 +746,9 @@
         },
         {
           role: 'ai',
-          text: 'Хорошо. Начнём с главного: нам нужно не придумать тебе новую профессию, а найти то, что даст тебе максимальное преимущество с учетом твоего опыта, интересов и личной мотивации.\n\nЯ задам тебе вопросы в нескольких блоках. Не нужно отвечать красиво — нужны честные ответы. Если чего-то не знаешь, так и пиши.'
+          text: 'Хорошо. Начнём с главного: нам нужно не придумать тебе новую профессию, а найти то, что даст тебе максимальное преимущество с учетом твоего опыта, интересов и личной мотивации.
+
+Я задам тебе вопросы в нескольких блоках. Не нужно отвечать красиво — нужны честные ответы. Если чего-то не знаешь, так и пиши.'
         }
       ]
     };
@@ -797,16 +758,31 @@
       document.getElementById('toast-text').textContent = text;
       el.classList.remove('hidden');
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3000);
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
+    }
+
+    function subscribe(msg) {
+      closeModal('modal-live');
+      closeModal('modal-group');
+      document.getElementById('live-banner').classList.add('hidden');
+      showToast(msg);
     }
 
     function startOnboarding() {
-      const welcome = document.getElementById('screen-welcome');
-      welcome.classList.add('hidden');
-      welcome.classList.remove('flex');
-      const onboarding = document.getElementById('screen-onboarding');
-      onboarding.classList.remove('hidden');
-      onboarding.classList.add('flex');
+      document.getElementById('screen-welcome').classList.add('hidden');
+      document.getElementById('screen-onboarding').classList.remove('hidden');
+      document.getElementById('screen-onboarding').classList.add('flex');
+      state.step = 1;
       renderOnboarding();
     }
 
@@ -826,28 +802,28 @@
         nextBtn.disabled = state.goals.length === 0;
         container.innerHTML = `
           <h1 class="text-2xl font-extrabold text-slate-900 mb-1.5">Цели и задачи</h1>
-          <p class="text-sm text-slate-500 mb-5">Можно выбрать одну или несколько целей — AI-ментор подстроит практику.</p>
+          <p class="text-sm text-slate-500 mb-5">Можно выбрать одну или несколько целей — AI-ментор подстроит маршрут.</p>
           <div class="space-y-2.5">
             ${GOALS.map(goal => {
               const active = state.goals.includes(goal);
-              return `<button onclick="toggleGoal('${goal}')" class="w-full text-left px-4 py-3.5 rounded-2xl border-2 font-semibold text-sm flex items-center justify-between transition-all ${active ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-200 bg-white text-slate-800 hover:border-slate-300'}">
+              return `<button onclick="toggleGoal('${goal}')" class="w-full text-left px-4 py-3.5 rounded-2xl border-2 font-semibold text-sm flex items-center justify-between gap-2 transition-all ${active ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-200 bg-white text-slate-800 hover:border-slate-300'}">
                 <span>${goal}</span>
-                <span>${active ? '✓' : '+'}</span>
+                <span class="shrink-0">${active ? '✓' : '+'}</span>
               </button>`;
             }).join('')}
           </div>
         `;
       } else if (state.step === 2) {
-        nextBtn.disabled = !state.selectedInterest;
+        nextBtn.disabled = !state.interest;
         container.innerHTML = `
           <h1 class="text-2xl font-extrabold text-slate-900 mb-1.5">Что тебе интересно?</h1>
-          <p class="text-sm text-slate-500 mb-5">Выбери одно направление — под него мы соберём твой персональный маршрут.</p>
+          <p class="text-sm text-slate-500 mb-5">Выбери одно направление — под него мы соберём персональный маршрут.</p>
           <div class="space-y-2.5">
             ${INTERESTS.map(item => {
-              const active = state.selectedInterest === item;
-              return `<button onclick="selectInterest('${item}')" class="w-full text-left px-4 py-3.5 rounded-2xl border-2 font-semibold text-sm flex items-center justify-between transition-all ${active ? 'border-indigo-600 bg-indigo-600 text-white shadow-sm' : 'border-slate-200 bg-white text-slate-800 hover:border-indigo-300'}">
+              const active = state.interest === item;
+              return `<button onclick="selectInterest('${item}')" class="w-full text-left px-4 py-3.5 rounded-2xl border-2 font-semibold text-sm flex items-center justify-between transition-all ${active ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-200 bg-white text-slate-800 hover:border-slate-300'}">
                 <span>${item}</span>
-                <span>${active ? '✓' : '→'}</span>
+                <span class="shrink-0">${active ? '✓' : '→'}</span>
               </button>`;
             }).join('')}
           </div>
@@ -885,11 +861,6 @@
       }
     }
 
-    function selectInterest(item) {
-      state.selectedInterest = item;
-      renderOnboarding();
-    }
-    function selectLevel(id) { state.level = id; renderOnboarding(); }
     function toggleGoal(goal) {
       if (state.goals.includes(goal)) {
         state.goals = state.goals.filter(g => g !== goal);
@@ -898,6 +869,8 @@
       }
       renderOnboarding();
     }
+    function selectInterest(item) { state.interest = item; renderOnboarding(); }
+    function selectLevel(id) { state.level = id; renderOnboarding(); }
     function selectPace(id) { state.pace = id; renderOnboarding(); }
 
     function prevStep() {
@@ -913,9 +886,11 @@
     }
 
     function startRouteBuild() {
-      const onboarding = document.getElementById('screen-onboarding');
-      onboarding.classList.add('hidden');
-      onboarding.classList.remove('flex');
+      const selected = ROUTES_BY_INTEREST[state.interest] || ROUTES_BY_INTEREST['Интересно все!'];
+      state.lessons = selected.map((item, idx) => ({ ...item, done: false, open: idx === 0 }));
+
+      document.getElementById('screen-onboarding').classList.add('hidden');
+      document.getElementById('screen-onboarding').classList.remove('flex');
       const loading = document.getElementById('screen-loading');
       loading.classList.remove('hidden');
       loading.classList.add('flex');
@@ -923,175 +898,74 @@
       const bar = document.getElementById('loading-bar');
       const sub = document.getElementById('loading-sub');
       bar.style.width = '20%';
-      sub.textContent = 'AI-ментор анализирует интересы и подбирает практику без лишних курсов…';
-      setTimeout(() => { bar.style.width = '55%'; sub.textContent = 'Отсекаем лишние курсы и собираем практику…'; }, 550);
-      setTimeout(() => { bar.style.width = '90%'; sub.textContent = 'Готовим первые проекты для портфолио…'; }, 1150);
+      setTimeout(() => { bar.style.width = '55%'; sub.textContent = `Подбираем маршрут «${state.interest}»…`; }, 550);
+      setTimeout(() => { bar.style.width = '90%'; sub.textContent = 'Готовим практику и мини-интервью…'; }, 1150);
       setTimeout(() => {
-        const trackKey = state.selectedInterest || 'Интересно все!';
-        const template = TRACKS[trackKey] || TRACKS['Интересно все!'];
-        state.routeSteps = template.map(s => ({ ...s }));
         loading.classList.add('hidden');
         loading.classList.remove('flex');
         document.getElementById('screen-main').classList.remove('hidden');
         document.getElementById('screen-main').classList.add('flex');
-        switchTab('route');
         renderRoute();
         renderChat();
-        scheduleLiveBanner();
-      }, 1700);
-    }
+        initTelegramWidget();
 
-    function scheduleLiveBanner() {
-      clearTimeout(window._liveBannerTimer);
-      const banner = document.getElementById('live-banner');
-      banner.classList.add('hidden');
-      window._liveBannerTimer = setTimeout(() => {
-        const mainVisible = !document.getElementById('screen-main').classList.contains('hidden');
-        const routeVisible = !document.getElementById('tab-route').classList.contains('hidden');
-        if (mainVisible && routeVisible) {
-          banner.classList.remove('hidden');
+        if (!state.liveBannerShown) {
+          state.liveBannerShown = true;
+          setTimeout(() => {
+            document.getElementById('live-banner').classList.remove('hidden');
+          }, 3000);
         }
-      }, 3000);
-    }
-
-    function dismissLiveBanner(e) {
-      e.stopPropagation();
-      document.getElementById('live-banner').classList.add('hidden');
-    }
-
-    function openSubscriptionModal() {
-      document.getElementById('live-banner').classList.add('hidden');
-      document.getElementById('subscription-modal').classList.remove('hidden');
-    }
-
-    function closeSubscriptionModal() {
-      document.getElementById('subscription-modal').classList.add('hidden');
-    }
-
-    function subscribeNow() {
-      closeSubscriptionModal();
-      showToast('Подписка оформлена! Доступ к эфирам открыт 🎉');
-    }
-
-    function openGroupSubModal() {
-      document.getElementById('modal-group-sub').classList.remove('hidden');
-    }
-
-    function closeGroupSubModal() {
-      document.getElementById('modal-group-sub').classList.add('hidden');
-    }
-
-    function subscribeGroupNow() {
-      closeGroupSubModal();
-      showToast('Подписка «Все и сразу!» оформлена! Добро пожаловать в группу 🎉');
+      }, 1650);
     }
 
     function renderRoute() {
       document.getElementById('xp-badge').textContent = `${state.xp} XP`;
       document.getElementById('profile-xp').textContent = `${state.xp} XP`;
+      document.getElementById('route-title').textContent = state.interest || 'Креативный трек';
       document.getElementById('route-summary-goal').textContent = state.goals.join(' • ') || 'Персональное развитие';
-      const chosenTag = state.selectedInterest || 'Интересно все!';
-      document.getElementById('route-summary-tags').innerHTML =
-        `<span class="text-[11px] font-medium bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-full">${chosenTag}</span>`;
+      document.getElementById('route-summary-tags').innerHTML = [
+        state.interest, state.level, state.pace
+      ].filter(Boolean).map(t => `<span class="text-[11px] font-medium bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-full">${t}</span>`).join('');
 
-      const aiHtml = state.aiAddedLessons.map(l => `
-        <div class="bg-white border ${l.done ? 'border-emerald-200 bg-emerald-50/20' : 'border-indigo-200'} rounded-2xl overflow-hidden shadow-sm">
-          <button onclick="toggleAiLesson('${l.id}')" class="w-full text-left p-4 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-              <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${l.done ? 'bg-emerald-500 text-white' : 'bg-indigo-600 text-white'}">
-                ${l.done ? '✓' : 'AI'}
+      document.getElementById('lessons-list').innerHTML = state.lessons.map((l, idx) => `
+        <div class="bg-white border ${l.done ? 'border-emerald-200 bg-emerald-50/20' : 'border-slate-200'} rounded-2xl overflow-hidden shadow-sm">
+          <button onclick="toggleLesson('${l.id}')" class="w-full text-left p-4 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${l.done ? 'bg-emerald-500 text-white' : 'bg-indigo-100 text-indigo-700'}">
+                ${l.done ? '✓' : idx + 1}
               </div>
-              <div>
-                <div class="text-[11px] font-semibold text-indigo-600">${l.tag}</div>
-                <div class="text-sm font-bold text-slate-900">${l.title}</div>
+              <div class="min-w-0">
+                <div class="text-[11px] font-semibold text-slate-400">${l.tag}</div>
+                <div class="text-sm font-bold text-slate-900 leading-snug">${l.title}</div>
               </div>
             </div>
-            <span class="text-slate-400 text-xs">${l.open ? '▲' : '▼'}</span>
+            <span class="text-slate-400 text-xs shrink-0">${l.open ? '▲' : '▼'}</span>
           </button>
           ${l.open ? `
             <div class="px-4 pb-4 space-y-2.5 border-t border-slate-100 pt-3 animate-fade">
-              <div class="bg-slate-50 p-2.5 rounded-xl text-xs"><strong class="text-slate-800">📘 Теория:</strong> ${l.theory}</div>
+              <div class="bg-slate-50 p-2.5 rounded-xl text-xs"><strong class="text-slate-800">📘 Суть шага:</strong> ${l.theory}</div>
               <div class="bg-indigo-50/70 p-2.5 rounded-xl text-xs"><strong class="text-indigo-900">🛠 Инструмент:</strong> ${l.tool}</div>
               <div class="bg-amber-50 p-2.5 rounded-xl text-xs"><strong class="text-amber-900">⚡ Действие:</strong> ${l.action}</div>
-              <button onclick="completeAiLesson('${l.id}')" class="w-full py-2.5 rounded-xl text-xs font-bold transition-colors ${l.done ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-900 text-white hover:bg-indigo-600'}">
-                ${l.done ? 'Урок пройден (+50 XP)' : 'Отметить выполненным (+50 XP)'}
+              <button onclick="completeLesson('${l.id}')" class="w-full py-2.5 rounded-xl text-xs font-bold transition-colors ${l.done ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-900 text-white hover:bg-indigo-600'}">
+                ${l.done ? 'Шаг выполнен (+50 XP)' : 'Отметить выполненным (+50 XP)'}
               </button>
             </div>
           ` : ''}
         </div>
       `).join('');
-
-      const stepsHtml = state.routeSteps.map((s, idx) => `
-        <div class="bg-white border ${s.done ? 'border-emerald-200 bg-emerald-50/20' : 'border-slate-200'} rounded-2xl overflow-hidden shadow-sm">
-          <button onclick="toggleRouteStep('${s.id}')" class="w-full text-left p-4 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3 flex-1 min-w-0">
-              <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${s.done ? 'bg-emerald-500 text-white' : 'bg-indigo-100 text-indigo-700'}">
-                ${s.done ? '✓' : idx + 1}
-              </div>
-              <div class="flex-1 min-w-0">
-                <div class="text-[11px] font-semibold text-slate-400">${s.stepLabel}</div>
-                <div class="text-sm font-bold text-slate-900 leading-snug">${s.title}</div>
-              </div>
-            </div>
-            <span class="text-slate-400 text-xs shrink-0">${s.open ? '▲' : '▼'}</span>
-          </button>
-          ${s.open ? `
-            <div class="px-4 pb-4 space-y-2.5 border-t border-slate-100 pt-3 animate-fade">
-              <p class="text-xs text-slate-600 leading-relaxed">${s.subtitle}</p>
-              ${s.hint ? `
-                <div class="bg-indigo-50/70 border border-indigo-100 p-2.5 rounded-xl text-xs text-indigo-900 leading-relaxed">
-                  <strong>💡 Контекст:</strong> ${s.hint}
-                </div>
-              ` : ''}
-              <button onclick="completeRouteStep('${s.id}')" class="w-full py-2.5 rounded-xl text-xs font-bold transition-colors ${s.done ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-900 text-white hover:bg-indigo-600'}">
-                ${s.done ? 'Шаг выполнен (+50 XP)' : `${s.action} (+50 XP)`}
-              </button>
-            </div>
-          ` : ''}
-        </div>
-      `).join('');
-
-      const groupBannerHtml = `
-        <div class="mt-4 bg-gradient-to-br from-indigo-50 via-violet-50 to-fuchsia-50 border border-indigo-200/80 rounded-2xl p-4 text-center shadow-sm">
-          <div class="w-10 h-10 rounded-full bg-white border border-indigo-100 shadow-sm flex items-center justify-center text-xl mx-auto mb-2.5">👥</div>
-          <p class="text-sm font-bold text-slate-900 leading-snug mb-3">
-            Практикуйся в группе с живыми людьми и получай обратную связь от экспертов!
-          </p>
-          <button onclick="openGroupSubModal()" class="w-full py-3 rounded-xl font-bold text-sm text-white bg-indigo-600 hover:bg-indigo-700 shadow-md shadow-indigo-500/20 transition-all active:scale-[0.98]">
-            Присоединиться
-          </button>
-        </div>
-      `;
-
-      document.getElementById('lessons-list').innerHTML = aiHtml + stepsHtml + groupBannerHtml;
     }
 
-    function toggleRouteStep(id) {
-      state.routeSteps = state.routeSteps.map(s => s.id === id ? { ...s, open: !s.open } : s);
+    function toggleLesson(id) {
+      state.lessons = state.lessons.map(l => l.id === id ? { ...l, open: !l.open } : l);
       renderRoute();
     }
 
-    function completeRouteStep(id) {
-      const target = state.routeSteps.find(s => s.id === id);
+    function completeLesson(id) {
+      const target = state.lessons.find(l => l.id === id);
       if (target && !target.done) {
         target.done = true;
         state.xp += 50;
-        showToast('Шаг выполнен! +50 XP 🚀');
-        renderRoute();
-      }
-    }
-
-    function toggleAiLesson(id) {
-      state.aiAddedLessons = state.aiAddedLessons.map(l => l.id === id ? { ...l, open: !l.open } : l);
-      renderRoute();
-    }
-
-    function completeAiLesson(id) {
-      const target = state.aiAddedLessons.find(l => l.id === id);
-      if (target && !target.done) {
-        target.done = true;
-        state.xp += 50;
-        showToast('Отлично! +50 XP и +1 шаг к новому званию 🚀');
+        showToast('Отлично! +50 XP и +1 шаг к званию «Медоед» 🚀');
         renderRoute();
       }
     }
@@ -1153,7 +1027,7 @@
           const newId = 'ai_' + Date.now();
           state.messages.push({
             role: 'ai',
-            text: 'Понял тебя. С учётом твоих целей и интересов лучше не распыляться, а сразу закрыть один прикладной мини-модуль и положить результат в портфолио. Я уже вытащил его из закрытого каталога:',
+            text: 'Понял тебя. С учётом твоих целей лучше не распыляться, а сразу закрыть один прикладной мини-модуль и положить результат в портфолио:',
             suggestedLesson: {
               id: newId,
               title: 'Мини-проект за 1 вечер: упаковка ниши',
@@ -1166,14 +1040,14 @@
           });
         }
         renderChat();
-      }, 650);
+      }, 600);
     }
 
     function addSuggestedLesson(id) {
       const msg = state.messages.find(m => m.suggestedLesson && m.suggestedLesson.id === id);
       if (msg && !msg.suggestedLesson.added) {
         msg.suggestedLesson.added = true;
-        state.aiAddedLessons.unshift({ ...msg.suggestedLesson, done: false, open: true });
+        state.lessons.unshift({ ...msg.suggestedLesson, done: false, open: true });
         showToast('Урок добавлен в начало твоего маршрута!');
         renderChat();
         renderRoute();
@@ -1193,7 +1067,14 @@
 
     function switchTab(tab) {
       ['route', 'chat', 'profile'].forEach(t => {
-        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+        const el = document.getElementById(`tab-${t}`);
+        if (t === tab) {
+          el.classList.remove('hidden');
+          if (t === 'chat') el.classList.add('flex');
+        } else {
+          el.classList.add('hidden');
+          if (t === 'chat') el.classList.remove('flex');
+        }
         const nav = document.getElementById(`nav-${t}`);
         nav.classList.toggle('text-indigo-600', t === tab);
         nav.classList.toggle('font-semibold', t === tab);
@@ -1202,18 +1083,139 @@
     }
 
     function resetOnboarding() {
-      clearTimeout(window._liveBannerTimer);
-      document.getElementById('live-banner').classList.add('hidden');
-      document.getElementById('subscription-modal').classList.add('hidden');
-      document.getElementById('modal-group-sub').classList.add('hidden');
       state.step = 1;
       document.getElementById('screen-main').classList.add('hidden');
       document.getElementById('screen-main').classList.remove('flex');
-      const onboarding = document.getElementById('screen-onboarding');
-      onboarding.classList.remove('hidden');
-      onboarding.classList.add('flex');
+      document.getElementById('screen-onboarding').classList.remove('hidden');
+      document.getElementById('screen-onboarding').classList.add('flex');
       renderOnboarding();
     }
+
+    // ====== TELEGRAM LOGIN WIDGET + GOOGLE APPS SCRIPT ======
+    function initTelegramWidget() {
+      const saved = localStorage.getItem('app_tg_user');
+      if (saved) {
+        try {
+          state.tgUser = JSON.parse(saved);
+          renderTelegramAuthState();
+          return;
+        } catch (e) {}
+      }
+
+      const container = document.getElementById('tg-login-container');
+      if (!container || container.dataset.loaded === '1') return;
+      container.dataset.loaded = '1';
+
+      const script = document.createElement('script');
+      script.async = true;
+      script.src = 'https://telegram.org/js/telegram-widget.js?22';
+      script.setAttribute('data-telegram-login', TG_BOT_USERNAME);
+      script.setAttribute('data-size', 'large');
+      script.setAttribute('data-radius', '12');
+      script.setAttribute('data-onauth', 'onTelegramAuth(user)');
+      script.setAttribute('data-request-access', 'write');
+      container.appendChild(script);
+    }
+
+    async function onTelegramAuth(tgUser) {
+      showToast('Авторизация через Telegram…');
+      try {
+        const res = await fetch(GAS_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            tgUser,
+            goals: state.goals,
+            interest: state.interest,
+            level: state.level,
+            pace: state.pace,
+            xp: state.xp
+          })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          state.tgUser = { ...data.user, raw: tgUser };
+          localStorage.setItem('app_tg_user', JSON.stringify(state.tgUser));
+          renderTelegramAuthState();
+          showToast(`Привет, ${data.user.name}! Вход выполнен 🚀`);
+        } else {
+          showToast('Ошибка проверки входа: ' + (data.error || 'попробуйте снова'));
+        }
+      } catch (err) {
+        showToast('Не удалось связаться с сервером. Проверьте сеть.');
+      }
+    }
+
+    async function syncProgressToGAS() {
+      if (!state.tgUser || !state.tgUser.raw) {
+        showToast('Сначала выполните вход через Telegram');
+        return;
+      }
+      showToast('Сохраняем прогресс…');
+      try {
+        const res = await fetch(GAS_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            tgUser: state.tgUser.raw,
+            goals: state.goals,
+            interest: state.interest,
+            level: state.level,
+            pace: state.pace,
+            xp: state.xp
+          })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          showToast('Прогресс синхронизирован в таблицу ✅');
+        } else {
+          showToast('Не удалось обновить: ' + (data.error || 'ошибка'));
+        }
+      } catch (e) {
+        showToast('Ошибка сети при синхронизации');
+      }
+    }
+
+    function logoutTelegram() {
+      state.tgUser = null;
+      localStorage.removeItem('app_tg_user');
+      renderTelegramAuthState();
+      const container = document.getElementById('tg-login-container');
+      if (container) {
+        container.innerHTML = '';
+        container.dataset.loaded = '0';
+      }
+      initTelegramWidget();
+      showToast('Вы вышли из аккаунта');
+    }
+
+    function renderTelegramAuthState() {
+      const loggedOut = document.getElementById('tg-logged-out');
+      const loggedIn = document.getElementById('tg-logged-in');
+      if (state.tgUser) {
+        loggedOut.classList.add('hidden');
+        loggedIn.classList.remove('hidden');
+        document.getElementById('tg-user-name').textContent = state.tgUser.name || 'Пользователь';
+        document.getElementById('tg-user-username').textContent = state.tgUser.username || '';
+        const img = document.getElementById('tg-user-photo');
+        const initials = document.getElementById('tg-user-initials');
+        if (state.tgUser.photo) {
+          img.src = state.tgUser.photo;
+          img.classList.remove('hidden');
+          initials.classList.add('hidden');
+        } else {
+          img.classList.add('hidden');
+          initials.classList.remove('hidden');
+          initials.textContent = (state.tgUser.name || 'TG').slice(0, 2).toUpperCase();
+        }
+      } else {
+        loggedOut.classList.remove('hidden');
+        loggedIn.classList.add('hidden');
+      }
+    }
+
+    // Инициализация сохранённого пользователя при открытии
+    initTelegramWidget();
   </script>
 </body>
 </html>
