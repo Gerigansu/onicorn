@@ -1235,6 +1235,7 @@
             <li><span>🧠</span><span>Прокачка soft skills и самопрезентации</span></li>
             <li><span>🎯</span><span>Отработка знаний на практике — решение реальных кейсов</span></li>
           </ul>
+          <button class="btn btn-primary" style="margin-top:12px;" onclick="openModal('modal-all-in')">Присоединиться</button>
         </div>
 
         <div class="community-join-card">
@@ -1313,7 +1314,7 @@
         </ul>
       </div>
       <div class="modal-footer">
-        <button class="btn btn-primary" onclick="closeModal('modal-all-in'); showToast('Подписка «Всё и сразу!» выбрана', true);">Присоединиться</button>
+        <button class="btn btn-primary" onclick="selectPlan('Все и сразу!'); closeModal('modal-all-in');">Оформить подписку</button>
         <button class="btn btn-outline" onclick="closeModal('modal-all-in')">Закрыть</button>
       </div>
     </div>
@@ -1376,28 +1377,26 @@
   </div>
 
   <!-- Modal: Watch Webinar + Chat & Reactions -->
-  <div id="modal-webinar-player" class="modal-backdrop" onclick="backdropClose(event, 'modal-webinar-player')">
-    <div class="modal-dialog">
+  <div id="modal-webinar-player" class="modal-backdrop" style="align-items:flex-start; padding-top:16px;" onclick="backdropClose(event, 'modal-webinar-player')">
+    <div class="modal-dialog" style="height:calc(100dvh - 32px); max-height:calc(100dvh - 32px);">
       <div class="modal-header">
         <h3 class="modal-title" id="webinar-player-title">Эфир</h3>
         <button class="modal-close" onclick="closeModal('modal-webinar-player')">×</button>
       </div>
-      <div class="modal-body">
+      <div style="flex-shrink:0; padding:12px 18px 8px; border-bottom:1px solid var(--border); background:#fff;">
         <div id="webinar-expert-line" style="font-size:13px; color:var(--text-secondary); margin-bottom:8px;"></div>
-        <div id="webinar-video-box" class="video-box" style="margin:0 0 12px;"></div>
-
-        <div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+        <div id="webinar-video-box" class="video-box" style="margin:0 0 10px;"></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button class="opt-btn" onclick="sendWebinarReaction('🔥')">🔥 <span id="rx-fire">12</span></button>
           <button class="opt-btn" onclick="sendWebinarReaction('❤️')">❤️ <span id="rx-heart">24</span></button>
           <button class="opt-btn" onclick="sendWebinarReaction('👏')">👏 <span id="rx-clap">9</span></button>
         </div>
-
-        <div id="webinar-chat-messages" style="max-height:160px; overflow-y:auto; display:flex; flex-direction:column; gap:6px; padding:8px; background:var(--surface-soft); border:1px solid var(--border); border-radius:12px; margin-bottom:8px;"></div>
-        <form style="display:flex; gap:6px;" onsubmit="sendWebinarChatMessage(event)">
-          <input id="webinar-chat-input" class="chat-input" type="text" placeholder="Написать в чат эфира..." autocomplete="off" />
-          <button type="submit" class="chat-send-btn">➤</button>
-        </form>
       </div>
+      <div id="webinar-chat-messages" style="flex:1; min-height:0; overflow-y:auto; display:flex; flex-direction:column; gap:6px; padding:12px 18px; background:var(--surface-soft);"></div>
+      <form style="flex-shrink:0; display:flex; gap:6px; padding:10px 18px 14px; border-top:1px solid var(--border); background:#fff;" onsubmit="sendWebinarChatMessage(event)">
+        <input id="webinar-chat-input" class="chat-input" type="text" placeholder="Написать в чат эфира..." autocomplete="off" />
+        <button type="submit" class="chat-send-btn">➤</button>
+      </form>
     </div>
   </div>
 
@@ -2082,16 +2081,40 @@
     let webinarReactions = { fire: 12, heart: 24, clap: 9 };
     let webinarTimer = null;
 
+    function applyPlanAccessUI() {
+      const currentPlan = state.plan || 'FREE';
+      const el = document.getElementById('current-plan-label');
+      if (el) el.textContent = currentPlan;
+
+      const commTab = document.getElementById('tab-community');
+      if (!commTab) return;
+      const cards = commTab.querySelectorAll('.card');
+      const joinCard = commTab.querySelector('.community-join-card');
+      // cards[0] — Эфиры (остаётся видимым для уведомления при нажатии), cards[1] — Формат сообщества
+      if (currentPlan === 'FREE') {
+        if (cards[1]) cards[1].style.display = 'none';
+        if (joinCard) joinCard.style.display = 'none';
+      } else {
+        if (cards[1]) cards[1].style.display = 'block';
+        if (joinCard) joinCard.style.display = 'block';
+      }
+    }
+
     function selectPlan(planName) {
       state.plan = planName;
       saveState();
-      const el = document.getElementById('current-plan-label');
-      if (el) el.textContent = planName;
+      applyPlanAccessUI();
       closeModal('modal-subscription');
       showToast('Оформлен тариф «' + planName + '»', true);
     }
 
     function openWebinarsModal() {
+      const currentPlan = state.plan || 'FREE';
+      if (currentPlan === 'FREE') {
+        showToast('Эфиры не доступны на данном тарифе. Смените тариф в разделе «Моя подписка».');
+        openModal('modal-subscription');
+        return;
+      }
       const list = document.getElementById('webinars-list');
       list.innerHTML = '';
       WEBINARS.forEach((w, idx) => {
@@ -2160,8 +2183,7 @@
       chat.scrollTop = chat.scrollHeight;
     }
 
-    const planLabel = document.getElementById('current-plan-label');
-    if (planLabel && state.plan) planLabel.textContent = state.plan;
+    applyPlanAccessUI();
     startChat();
     renderProfile();
     if (state.routeReady && !state.liveShown) {
