@@ -295,7 +295,7 @@
       cursor: not-allowed;
     }
 
-    /* Chat composer (write to AI mentor) */
+    /* Chat composer */
     .chat-composer {
       flex-shrink: 0;
       padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
@@ -736,7 +736,7 @@
       color: var(--primary);
     }
 
-    /* Community CTA card (clean, uncramped, with button) */
+    /* Community CTA card */
     .community-join-card {
       background: linear-gradient(135deg, #22263f 0%, #3d3478 100%);
       color: #fff;
@@ -795,6 +795,7 @@
       font-size: 13px;
       font-weight: 700;
       margin-bottom: 5px;
+      gap: 10px;
     }
 
     /* Bottom Navigation */
@@ -1072,7 +1073,7 @@
                 <span>Сколько времени нужно в день?</span>
                 <span>＋</span>
               </button>
-              <div class="faq-a">Достаточно от 5 до 15 минут в день, чтобы сохранять темп и двигаться к цели.</div>
+              <div class="faq-a">Достаточно от 15–20 минут в день, чтобы сохранять темп и двигаться к цели.</div>
             </div>
           </div>
 
@@ -1127,10 +1128,19 @@
         </div>
 
         <div class="card">
-          <h3 style="margin:0 0 8px; font-size:16px;">Как ты получил звание</h3>
-          <p class="section-sub" style="margin-bottom:0;">
-            Звание «Медоед» присваивается за старт обучения, прохождение онбординга с AI-ментором и первые отмеченные уроки маршрута.
-          </p>
+          <h3 style="margin:0 0 12px; font-size:16px;">Как я получил звание</h3>
+          <div class="skill-row">
+            <div class="skill-head"><span>Совершил и исправил 20 ошибок</span><span>20 / 20</span></div>
+            <div class="progress-bar"><div class="progress-fill" style="width:100%;"></div></div>
+          </div>
+          <div class="skill-row">
+            <div class="skill-head"><span>Задал 100 вопросов кураторам</span><span>100 / 100</span></div>
+            <div class="progress-bar"><div class="progress-fill" style="width:100%;"></div></div>
+          </div>
+          <div class="skill-row" style="margin-bottom:0;">
+            <div class="skill-head"><span>Нашел 5 пасхалок в учебных материалах</span><span>5 / 5</span></div>
+            <div class="progress-bar"><div class="progress-fill" style="width:100%;"></div></div>
+          </div>
         </div>
 
         <div class="card">
@@ -1294,13 +1304,13 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'uni_app_state_v4';
+    const STORAGE_KEY = 'uni_app_state_v5';
 
     const DIRECTIONS = {
       'Дизайн': {
         title: 'Основы дизайна',
-        followup: 'Отличный выбор! Что тебе интереснее в дизайне?',
-        followupOptions: ['Визуальные концепции', 'Интерфейсы и Figma', 'Портфолио'],
+        followup: 'Хочешь создавать дизайн сайтов или что-то другое?',
+        followupOptions: ['Дизайн сайтов и интерфейсов', 'Графический дизайн и бренд', 'Мобильные приложения', 'Пока не решил(а)'],
         lessons: [
           'Композиция и визуальная иерархия',
           'Типографика без ошибок',
@@ -1310,8 +1320,8 @@
       },
       'Фотография': {
         title: 'Основы фотографии',
-        followup: 'Круто! Какой формат съёмки ближе?',
-        followupOptions: ['Портретная съёмка', 'Предметная съёмка', 'Лайфстайл'],
+        followup: 'Какое направление фотографии тебе ближе всего?',
+        followupOptions: ['Портретная съёмка', 'Предметная / коммерческая', 'Лайфстайл и репортаж', 'Мобильная фотография'],
         lessons: [
           'Свет и объём в кадре',
           'Композиция и работа с планами',
@@ -1319,35 +1329,82 @@
           'Базовая обработка серии'
         ]
       },
-      'Маркетинг': {
-        title: 'Основы маркетинга',
-        followup: 'Сильное направление! Какой фокус важнее?',
-        followupOptions: ['Контент и соцсети', 'Запуски продуктов', 'Аналитика и воронки'],
+      'Видео и монтаж': {
+        title: 'Основы видео и монтажа',
+        followup: 'Какие ролики хочешь снимать и монтировать в первую очередь?',
+        followupOptions: ['Короткие вертикальные (Reels / Shorts)', 'YouTube и длинные выпуски', 'Рекламные и имиджевые ролики', 'Монтаж для блогеров и брендов'],
+        lessons: [
+          'Основы сторителлинга в видео',
+          'Динамичный монтаж и ритм',
+          'Работа со звуком и музыкой',
+          'Базовая цветокоррекция'
+        ]
+      },
+      'Продвижение и продюсирование': {
+        title: 'Основы продвижения и продюсирования',
+        followup: 'С чем тебе интереснее всего работать?',
+        followupOptions: ['Контент и соцсети', 'Запуски продуктов и курсов', 'Продюсирование экспертов', 'Аналитика и воронки продаж'],
         lessons: [
           'Понимание аудитории и потребностей',
           'Формулировка сильного оффера',
-          'Контент-стратегия на неделю',
-          'Разбор базовых метрик'
+          'Контент-стратегия и охваты',
+          'Запуск и разбор базовых метрик'
         ]
       },
-      'Разработка': {
-        title: 'Основы разработки',
-        followup: 'Отлично! Что хочется собирать?',
-        followupOptions: ['Веб-сайты и интерфейсы', 'Боты и автоматизация', 'Приложения'],
+      'Интересно все!': {
+        title: 'Обзорный маршрут по всем направлениям',
+        followup: 'Супер, что есть широкий интерес! С чего комфортнее начать знакомство?',
+        followupOptions: ['С визуала (дизайн и фото)', 'С видео и контента', 'Со стратегии и продвижения', 'Дай микс из всего понемногу'],
         lessons: [
-          'Как устроен современный веб',
-          'Логика и структура проекта',
-          'Интерактивные элементы и события',
-          'Публикация первого проекта'
+          'Как выбрать своё основное направление',
+          'Основы визуального мышления (дизайн и фото)',
+          'Видео и сторителлинг для привлечения внимания',
+          'База продвижения и упаковки себя'
         ]
       }
     };
+
+    const LEVEL_FOLLOWUPS = {
+      'Полный ноль': {
+        q: 'Понял! Чтобы старт был комфортным: есть ли у тебя уже программы или техника для практики (ноутбук, камера, телефон)?',
+        options: ['Только смартфон', 'Есть ноутбук / ПК', 'Есть и камера, и ноутбук']
+      },
+      'Пробовал(а) для себя, но без системы': {
+        q: 'Здорово, что уже пробовал(а)! Чего сейчас не хватает больше всего?',
+        options: ['Чёткой системы и структуры', 'Обратной связи от практиков', 'Реальных задач и портфолио']
+      },
+      'Есть опыт в смежных сферах': {
+        q: 'Отличный бэкграунд! Как именно хочешь применить новое направление?',
+        options: ['Усилить текущую работу', 'Перейти в новую нишу', 'Запустить собственный проект']
+      }
+    };
+
+    const GOALS_OPTIONS = [
+      'Хочу работать на себя',
+      'Смена профессии',
+      'Монетизация имеющихся навыков',
+      'Для работы и карьерного роста',
+      'Для себя, хобби'
+    ];
+
+    const LEVEL_OPTIONS = [
+      'Полный ноль',
+      'Пробовал(а) для себя, но без системы',
+      'Есть опыт в смежных сферах'
+    ];
+
+    const TIME_OPTIONS = [
+      '15-20 минут в день',
+      '45 минут в день',
+      '2+ часа в день'
+    ];
 
     const defaultState = {
       goals: [],
       direction: '',
       followup: '',
       level: '',
+      levelFollowup: '',
       time: '',
       routeReady: false,
       completedLessons: [],
@@ -1606,7 +1663,7 @@
 
       setTimeout(() => {
         if (!state.routeReady) {
-          addBotMessage('Записал! Можешь продолжить выбрать варианты в онбординге выше или задать любой вопрос по обучению.');
+          addBotMessage('Записал! Можешь продолжить выбирать варианты в онбординге выше или написать детали — я учту их в маршруте.');
         } else {
           addBotMessage('Понял тебя. Твой маршрут по направлению «' + state.direction + '» открыт во вкладке «Маршрут», а групповая практика — в «Сообществе».');
         }
@@ -1630,24 +1687,21 @@
         return;
       }
 
-      addBotMessage('Привет! Я твой AI-ментор в UNI. Помогу собрать маршрут обучения.');
+      addBotMessage('Привет! Я твой AI-ментор в UNI. Помогу собрать персональный маршрут обучения — ответь на несколько коротких вопросов.');
       setTimeout(() => askGoals(), 250);
     }
 
     function askGoals() {
-      addBotMessage('1. Какие цели сейчас важнее всего? Можно выбрать несколько:');
-      renderInlineMultiOptions(
-        ['Освоить новую профессию', 'Прокачать навыки', 'Запустить свой проект', 'Систематизировать знания'],
-        (goals) => {
-          state.goals = goals;
-          saveState();
-          setTimeout(() => askDirection(), 250);
-        }
-      );
+      addBotMessage('1. Цели и задачи (можно выбрать несколько вариантов):');
+      renderInlineMultiOptions(GOALS_OPTIONS, (goals) => {
+        state.goals = goals;
+        saveState();
+        setTimeout(() => askDirection(), 250);
+      });
     }
 
     function askDirection() {
-      addBotMessage('2. Какое направление тебе ближе всего?');
+      addBotMessage('2. В каком направлении хочешь развиваться?');
       renderInlineSingleOptions(Object.keys(DIRECTIONS), (dir) => {
         state.direction = dir;
         saveState();
@@ -1666,23 +1720,33 @@
     }
 
     function askLevel() {
-      addBotMessage('3. Какой у тебя сейчас уровень опыта?');
-      renderInlineSingleOptions(['Полный новичок', 'Есть база', 'Уже практикую'], (lvl) => {
+      addBotMessage('3. Твой текущий уровень:');
+      renderInlineSingleOptions(LEVEL_OPTIONS, (lvl) => {
         state.level = lvl;
+        saveState();
+        setTimeout(() => askLevelFollowup(lvl), 250);
+      });
+    }
+
+    function askLevelFollowup(lvl) {
+      const info = LEVEL_FOLLOWUPS[lvl];
+      addBotMessage(info.q);
+      renderInlineSingleOptions(info.options, (ans) => {
+        state.levelFollowup = ans;
         saveState();
         setTimeout(() => askTime(), 250);
       });
     }
 
     function askTime() {
-      addBotMessage('4. Сколько времени готов(а) уделять обучению в день?');
-      renderInlineSingleOptions(['5 минут', '15 минут', '30+ минут'], (t) => {
+      addBotMessage('4. Сколько времени готов уделять?');
+      renderInlineSingleOptions(TIME_OPTIONS, (t) => {
         state.time = t;
         state.routeReady = true;
         saveState();
         showLiveBannerAfterDelay();
         setTimeout(() => {
-          addBotMessage('Готово! Маршрут по направлению «' + state.direction + '» (' + state.time + ' в день) собран.');
+          addBotMessage('Готово! Я собрал подходящий маршрут обучения по направлению «' + state.direction + '» (' + state.time + ') и зафиксировал его во вкладке «Маршрут».');
           renderInlineSingleOptions(['Открыть мой маршрут'], () => switchTab('route'));
         }, 250);
       });
@@ -1702,7 +1766,11 @@
       const dirInfo = DIRECTIONS[state.direction] || DIRECTIONS['Дизайн'];
       document.getElementById('route-direction-pill').textContent = state.direction;
       document.getElementById('route-summary-text').textContent =
-        'Фокус: ' + (state.followup || 'база') + ' • Уровень: ' + state.level + ' • Темп: ' + state.time + ' в день.';
+        'Цели: ' + (state.goals.join(', ') || '—') +
+        ' • Фокус: ' + (state.followup || 'база') +
+        ' • Уровень: ' + state.level +
+        (state.levelFollowup ? ' (' + state.levelFollowup + ')' : '') +
+        ' • Темп: ' + state.time + '.';
       document.getElementById('module2-title').textContent = dirInfo.title;
 
       const list = document.getElementById('lessons-list');
