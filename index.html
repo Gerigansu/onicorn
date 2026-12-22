@@ -31,6 +31,7 @@
       --radius-md: 16px;
       --radius-lg: 22px;
       --nav-height: 70px;
+      --header-height: 60px;
       --safe-bottom: env(safe-area-inset-bottom, 0px);
       --safe-top: env(safe-area-inset-top, 0px);
     }
@@ -72,26 +73,26 @@
     }
 
     .app-shell {
-      min-height: 100dvh;
+      height: 100dvh;
       display: flex;
       flex-direction: column;
       max-width: 960px;
       margin: 0 auto;
       background: var(--bg);
       position: relative;
+      overflow: hidden;
     }
 
     /* Header */
     .app-header {
-      position: sticky;
-      top: 0;
+      flex: 0 0 auto;
       z-index: 40;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
       padding: calc(12px + var(--safe-top)) 16px 12px;
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
     }
@@ -103,7 +104,6 @@
       font-weight: 800;
       font-size: 1.2rem;
       letter-spacing: -0.03em;
-      flex: 0 0 auto;
     }
 
     .brand-logo {
@@ -119,60 +119,18 @@
       box-shadow: 0 4px 12px rgba(91, 76, 245, 0.28);
     }
 
-    .header-meta {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: nowrap;
-      min-width: 0;
-    }
-
     .badge-rank {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      padding: 6px 11px;
+      padding: 6px 12px;
       border-radius: 999px;
       background: var(--honey-soft);
       color: #8A5A00;
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       font-weight: 700;
       border: 1px solid #F6E08D;
       white-space: nowrap;
-    }
-
-    .btn-download {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 7px 12px;
-      border-radius: 999px;
-      background: var(--primary);
-      color: #fff;
-      font-size: 0.78rem;
-      font-weight: 700;
-      box-shadow: 0 4px 12px rgba(91, 76, 245, 0.24);
-      white-space: nowrap;
-      transition: background 0.15s ease, transform 0.12s ease;
-    }
-
-    .btn-download:hover {
-      background: var(--primary-hover);
-    }
-
-    .btn-download:active {
-      transform: scale(0.96);
-    }
-
-    @media (max-width: 400px) {
-      .badge-rank {
-        padding: 6px 8px;
-        font-size: 0.74rem;
-      }
-      .btn-download {
-        padding: 7px 10px;
-        font-size: 0.74rem;
-      }
     }
 
     /* Live Stream Floating Banner */
@@ -260,21 +218,45 @@
     /* Main Content */
     .app-main {
       flex: 1 1 auto;
-      padding: 16px 16px calc(var(--nav-height) + 28px + var(--safe-bottom));
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
       width: 100%;
     }
 
     .tab-panel {
       display: none;
-      animation: fadeIn 0.24s ease;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 16px 16px calc(var(--nav-height) + 28px + var(--safe-bottom));
+      -webkit-overflow-scrolling: touch;
+      animation: fadeIn 0.22s ease;
     }
 
     .tab-panel.active {
       display: block;
     }
 
+    /* Strict Flex Layout for AI-Mentor Tab */
+    #tab-mentor {
+      padding: 12px 12px calc(var(--nav-height) + 12px + var(--safe-bottom));
+      overflow: hidden;
+    }
+
+    #tab-mentor.active {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      overflow: hidden;
+    }
+
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
+      from { opacity: 0; transform: translateY(5px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
@@ -397,26 +379,28 @@
     .stat-pill.purple .icon { background: var(--primary-soft); }
     .stat-pill.green .icon { background: var(--success-soft); }
 
-    /* AI Chat */
+    /* AI Chat — Rigid Flex Frame */
     .chat-container {
       display: flex;
       flex-direction: column;
-      height: calc(100dvh - 156px - var(--safe-top) - var(--safe-bottom));
-      min-height: 460px;
+      height: 100%;
+      width: 100%;
+      min-height: 0;
+      overflow: hidden;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      overflow: hidden;
       box-shadow: var(--shadow-sm);
     }
 
     .chat-header {
-      padding: 14px 16px;
+      flex: 0 0 auto;
+      padding: 12px 14px;
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       background: #FAFBFD;
     }
 
@@ -424,51 +408,57 @@
       display: flex;
       align-items: center;
       gap: 10px;
+      min-width: 0;
     }
 
     .mentor-avatar {
-      width: 40px;
-      height: 40px;
-      border-radius: 14px;
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
       background: linear-gradient(135deg, var(--primary), #9D7BFF);
       color: #fff;
       display: grid;
       place-items: center;
       font-weight: 800;
-      font-size: 1.1rem;
+      font-size: 1rem;
+      flex: 0 0 auto;
     }
 
     .mentor-name {
       font-weight: 700;
-      font-size: 0.96rem;
+      font-size: 0.94rem;
       line-height: 1.2;
     }
 
     .mentor-status {
-      font-size: 0.78rem;
+      font-size: 0.75rem;
       color: var(--success);
       font-weight: 600;
     }
 
     .step-badge {
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       font-weight: 700;
       color: var(--primary);
       background: var(--primary-soft);
       padding: 5px 10px;
       border-radius: 999px;
       white-space: nowrap;
+      flex: 0 0 auto;
     }
 
-    .chat-messages {
+    #chat-messages {
       flex: 1 1 auto;
-      min-height: 0;
       overflow-y: auto;
+      overflow-x: hidden;
+      min-height: 0;
       padding: 16px;
       display: flex;
       flex-direction: column;
       gap: 12px;
       overscroll-behavior-y: contain;
+      -webkit-overflow-scrolling: touch;
+      background: #FFFFFF;
     }
 
     .msg {
@@ -478,6 +468,8 @@
       font-size: 0.93rem;
       line-height: 1.48;
       word-wrap: break-word;
+      white-space: pre-line;
+      flex-shrink: 0;
     }
 
     .msg-bot {
@@ -494,33 +486,60 @@
       border-bottom-right-radius: 4px;
     }
 
-    .chat-controls {
-      border-top: 1px solid var(--border);
-      padding: 12px 14px;
+    /* Non-overlapping Bottom Options Panel with Horizontal Scroll */
+    #chat-options {
+      flex-shrink: 0;
+      border-top: 1px solid #e5e7eb;
       background: #fff;
+      padding: 12px 16px;
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
 
-    .chips-group {
+    .options-scroll-row {
       display: flex;
-      flex-wrap: wrap;
+      align-items: center;
       gap: 8px;
-      max-height: 150px;
-      overflow-y: auto;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .chips-scroll {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      flex-direction: row;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      overflow-y: hidden;
+      gap: 8px;
+      padding-bottom: 4px;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-x: contain;
+      scrollbar-width: thin;
+    }
+
+    .chips-scroll::-webkit-scrollbar {
+      height: 4px;
+    }
+
+    .chips-scroll::-webkit-scrollbar-thumb {
+      background: #D6DAE6;
+      border-radius: 999px;
     }
 
     .chip {
-      padding: 9px 13px;
+      flex: 0 0 auto;
+      padding: 9px 14px;
       border-radius: 999px;
       background: var(--surface-soft);
       border: 1.5px solid transparent;
       font-size: 0.86rem;
       font-weight: 600;
       color: var(--text);
+      white-space: nowrap;
       transition: all 0.15s ease;
-      text-align: left;
     }
 
     .chip:hover {
@@ -533,6 +552,24 @@
       color: var(--primary);
     }
 
+    .btn-next-chip {
+      flex: 0 0 auto;
+      padding: 9px 14px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.84rem;
+      font-weight: 700;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(91, 76, 245, 0.24);
+    }
+
+    .btn-next-chip:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
     .chat-input-row {
       display: flex;
       gap: 8px;
@@ -542,7 +579,7 @@
     .chat-input {
       flex: 1 1 auto;
       min-width: 0;
-      padding: 11px 14px;
+      padding: 10px 14px;
       border-radius: 13px;
       border: 1px solid var(--border);
       background: #F9FAFC;
@@ -1160,14 +1197,9 @@
         <div class="brand-logo">U</div>
         <span>UNI</span>
       </div>
-      <div class="header-meta">
-        <button class="badge-rank" type="button" id="headerRankBtn" title="Открыть профиль">
-          🦡 Медоед
-        </button>
-        <button class="btn-download" type="button" id="downloadHtmlBtn" title="Скачать автономный файл index.html">
-          ⬇ Скачать index.html
-        </button>
-      </div>
+      <button class="badge-rank" type="button" id="headerRankBtn" title="Открыть профиль">
+        🦡 Медоед
+      </button>
     </header>
 
     <!-- Live Stream Notification (pops up 5s after route generation) -->
@@ -1197,11 +1229,15 @@
             <div class="step-badge" id="stepBadge">Онбординг</div>
           </div>
 
-          <div class="chat-messages" id="chatMessages"></div>
+          <!-- Scrollable Messages Area -->
+          <div id="chat-messages"></div>
 
-          <div class="chat-controls" id="chatControls">
-            <div class="chips-group" id="chatChips"></div>
-            <div id="chatActionRow"></div>
+          <!-- Non-overlapping Options Area with Horizontal Scroll -->
+          <div id="chat-options">
+            <div class="options-scroll-row" id="optionsScrollRow">
+              <div class="chips-scroll" id="chatChips"></div>
+              <div id="chatNextWrap"></div>
+            </div>
             <form class="chat-input-row" id="chatForm">
               <input
                 type="text"
@@ -1431,7 +1467,7 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = 'uni_app_state_v1';
+      const STORAGE_KEY = 'uni_app_state_v2';
 
       const GOALS = [
         'Хочу работать на себя',
@@ -1561,25 +1597,6 @@
         toast._t = setTimeout(() => toast.classList.remove('show'), 2800);
       }
 
-      // Download current HTML file via Blob
-      document.getElementById('downloadHtmlBtn').addEventListener('click', () => {
-        try {
-          const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-          const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = 'index.html';
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          setTimeout(() => URL.revokeObjectURL(url), 1000);
-          showToast('Файл index.html скачивается!');
-        } catch (err) {
-          showToast('Не удалось скачать файл в этом окне.');
-        }
-      });
-
       // Tabs
       function switchTab(tabName) {
         state.activeTab = tabName;
@@ -1589,11 +1606,12 @@
         document.querySelectorAll('.nav-btn').forEach(b => {
           b.classList.toggle('active', b.dataset.tab === tabName);
         });
-        if (tabName === 'route') {
+        if (tabName === 'mentor') {
+          scrollToBottom();
+        } else if (tabName === 'route') {
           renderRoute();
           scheduleLiveBanner();
         }
-        window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
       document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -1678,6 +1696,14 @@
       });
 
       // Chat Onboarding Logic
+      function scrollToBottom() {
+        const box = document.getElementById('chat-messages');
+        if (!box) return;
+        requestAnimationFrame(() => {
+          box.scrollTop = box.scrollHeight;
+        });
+      }
+
       function addMessage(role, text) {
         state.messages.push({ role, text });
         saveState();
@@ -1685,11 +1711,11 @@
       }
 
       function renderMessages() {
-        const box = document.getElementById('chatMessages');
+        const box = document.getElementById('chat-messages');
         box.innerHTML = state.messages
           .map(m => `<div class="msg ${m.role === 'user' ? 'msg-user' : 'msg-bot'}">${escapeHtml(m.text)}</div>`)
           .join('');
-        box.scrollTop = box.scrollHeight;
+        scrollToBottom();
       }
 
       function escapeHtml(str) {
@@ -1702,10 +1728,10 @@
 
       function renderStepControls() {
         const chipsEl = document.getElementById('chatChips');
-        const actionEl = document.getElementById('chatActionRow');
+        const nextWrapEl = document.getElementById('chatNextWrap');
         const badgeEl = document.getElementById('stepBadge');
         chipsEl.innerHTML = '';
-        actionEl.innerHTML = '';
+        nextWrapEl.innerHTML = '';
 
         if (state.step === 0) {
           badgeEl.textContent = 'Вопрос 1 из 4';
@@ -1727,8 +1753,8 @@
           });
           const nextBtn = document.createElement('button');
           nextBtn.type = 'button';
-          nextBtn.className = 'btn btn-primary btn-sm btn-block';
-          nextBtn.textContent = state.goals.length ? `Продолжить (${state.goals.length})` : 'Выбери одну или несколько целей';
+          nextBtn.className = 'btn-next-chip';
+          nextBtn.textContent = state.goals.length ? `Далее (${state.goals.length})` : 'Готово';
           nextBtn.disabled = state.goals.length === 0;
           nextBtn.addEventListener('click', () => {
             addMessage('user', state.goals.join(', '));
@@ -1736,7 +1762,7 @@
             addMessage('bot', 'Принял! Теперь вопрос 2: в каком направлении ты хочешь развиваться?');
             renderStepControls();
           });
-          actionEl.appendChild(nextBtn);
+          nextWrapEl.appendChild(nextBtn);
         } else if (state.step === 1) {
           badgeEl.textContent = 'Вопрос 2 из 4';
           DIRECTIONS.forEach(dir => {
@@ -1792,10 +1818,10 @@
           badgeEl.textContent = 'Маршрут готов!';
           const goBtn = document.createElement('button');
           goBtn.type = 'button';
-          goBtn.className = 'btn btn-primary btn-block';
+          goBtn.className = 'btn btn-primary btn-sm btn-block';
           goBtn.textContent = 'Открыть мой маршрут →';
           goBtn.addEventListener('click', () => switchTab('route'));
-          actionEl.appendChild(goBtn);
+          chipsEl.appendChild(goBtn);
         }
       }
 
@@ -1844,7 +1870,7 @@
         );
         saveState();
         renderStepControls();
-        switchTab('route');
+        scheduleLiveBanner();
       }
 
       document.getElementById('chatForm').addEventListener('submit', e => {
@@ -1884,7 +1910,7 @@
             },
             {
               role: 'bot',
-              text: 'Я задам тебе вопросы в нескольких блоках. Не нужно отвечать красиво — нужны честные ответы. Если чего-то не знаешь, так и пиши.\n\nВопрос 1 из 4: какие у тебя цели и задачи? (можно выбрать несколько)'
+              text: 'Я задам тебе вопросы в нескольких блоках. Не нужно отвечать красиво — нужны честные ответы. Если чего-то не знаешь, так и пиши.\n\nВопрос 1 из 4: какие у тебя цели и задачи? (можно выбрать несколько внизу)'
             }
           ];
           saveState();
