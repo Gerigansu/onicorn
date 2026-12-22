@@ -1202,7 +1202,7 @@
         <div class="card">
           <h3 style="margin:0 0 6px; font-size:16px;">Моя подписка</h3>
           <p class="section-sub" style="margin-bottom:10px;">Текущий тариф: <strong id="current-plan-label">FREE</strong></p>
-          <button class="btn btn-soft" onclick="openModal('modal-subscription')">Моя подписка</button>
+          <button class="btn btn-soft" onclick="openSubscriptionModal(false)">Моя подписка</button>
         </div>
 
         <div class="card" id="profile-account-card" style="display:none;">
@@ -1224,7 +1224,7 @@
           </div>
         </div>
 
-        <div class="card">
+        <div id="community-format-card" class="card">
           <span class="pill">Формат сообщества</span>
           <h2 class="section-title" style="margin-top:10px;">Мастер-майнды и практика в группах</h2>
           <p class="section-sub" style="margin-bottom:8px;">
@@ -1328,7 +1328,7 @@
         <button class="modal-close" onclick="closeModal('modal-subscription')">×</button>
       </div>
       <div class="modal-body">
-        <div class="card" style="box-shadow:none; margin-bottom:12px;">
+        <div id="plan-card-free" class="card" style="box-shadow:none; margin-bottom:12px;">
           <span class="pill">FREE</span>
           <h4 style="margin:8px 0 6px; font-size:16px;">FREE (бесплатный тариф)</h4>
           <ul class="list-check">
@@ -1376,7 +1376,7 @@
         <p class="section-sub" style="margin:0;">Доступно на тарифах Мастер и Все и сразу!</p>
       </div>
       <div class="modal-footer">
-        <button class="btn btn-primary" onclick="closeModal('modal-webinars-locked'); openModal('modal-subscription');">Открыть доступ</button>
+        <button class="btn btn-primary" onclick="closeModal('modal-webinars-locked'); openSubscriptionModal(true);">Открыть доступ</button>
       </div>
     </div>
   </div>
@@ -2117,8 +2117,7 @@
 
       const commTab = document.getElementById('tab-community');
       if (!commTab) return;
-      const cards = commTab.querySelectorAll('.card');
-      const formatCard = cards[1];
+      const formatCard = document.getElementById('community-format-card');
       const joinCard = commTab.querySelector('.community-join-card');
 
       if (formatCard) {
@@ -2139,14 +2138,16 @@
         }
       }
 
-      if (joinCard) {
+      if (joinCard && formatCard) {
         if (currentPlan === 'FREE') {
           joinCard.style.display = 'none';
+          commTab.appendChild(joinCard);
         } else if (currentPlan === 'Все и сразу!') {
           joinCard.style.display = 'block';
           joinCard.innerHTML =
             '<p>Поздравляем! Вы часть поддерживающего сообщества! Теперь вы можете присоединиться к группе</p>' +
             '<button class="btn btn-primary" style="background:#fff; color:var(--primary);" onclick="showToast(\'Вы вступили в группу!\', true);">Вступить в группу</button>';
+          commTab.insertBefore(joinCard, formatCard);
         } else {
           joinCard.style.display = 'block';
           joinCard.innerHTML =
@@ -2154,8 +2155,17 @@
             '<h3>30 ₽ в день на 3 месяца</h3>' +
             '<p>Полный доступ к групповым мастер-майндам, разбору реальных кейсов и обратной связи от экспертов.</p>' +
             '<button class="btn btn-primary" style="background:#fff; color:var(--primary);" onclick="openModal(\'modal-all-in\')">Присоединиться</button>';
+          commTab.appendChild(joinCard);
         }
       }
+    }
+
+    function openSubscriptionModal(hideFree) {
+      const freeCard = document.getElementById('plan-card-free');
+      if (freeCard) {
+        freeCard.style.display = hideFree ? 'none' : 'block';
+      }
+      openModal('modal-subscription');
     }
 
     function selectPlan(planName) {
