@@ -1108,6 +1108,9 @@
             <p>Подписка «Всё и сразу!» — 30 ₽ в день на 3 месяца.</p>
             <button class="btn" onclick="openModal('modal-all-in')">Присоединиться</button>
           </div>
+          <div style="text-align:center; margin-top:14px;">
+            <span style="font-size:11px; color:var(--text-secondary); cursor:pointer; user-select:none;" onclick="findEasterEgg()">тык сюда</span>
+          </div>
         </div>
       </section>
 
@@ -1124,6 +1127,20 @@
         <div class="card">
           <h3 style="margin:0 0 6px; font-size:16px;">Очки опыта</h3>
           <div style="font-size:24px; font-weight:800; color:var(--primary);" id="profile-xp">0 XP</div>
+          <div class="faq-item" style="margin-top:10px;">
+            <button class="faq-q" onclick="toggleFaq(this)">
+              <span>На что можно потратить очки</span>
+              <span>＋</span>
+            </button>
+            <div class="faq-a">На скидки на продвинутые программы и подписку, доступ к бонусным разборам, мерч UNI и повышение звания в профиле.</div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" onclick="toggleFaq(this)">
+              <span>Как заработать больше очков опыта</span>
+              <span>＋</span>
+            </button>
+            <div class="faq-a">Проходи уроки (+15 XP за каждый), находи пасхалки в учебных материалах (+50 XP за каждую), задавай вопросы кураторам и участвуй в практиках.</div>
+          </div>
         </div>
 
         <div class="card">
@@ -1513,6 +1530,14 @@
       closeModal('modal-auth');
       renderProfile();
       showToast(authMode === 'login' ? 'Вы успешно вошли!' : 'Аккаунт создан!', true);
+    }
+
+    function findEasterEgg() {
+      state.foundEasterEggs = (state.foundEasterEggs || 0) + 1;
+      state.xp = calculateXp();
+      saveState();
+      renderProfile();
+      showToast('Найдена пасхалка! +50 XP', true);
     }
 
     function calculateXp() {
