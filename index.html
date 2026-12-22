@@ -1034,7 +1034,8 @@
           <div class="card">
             <span class="pill" id="route-direction-pill">Твоё направление</span>
             <h2 class="section-title" style="margin-top:10px;">Персональный маршрут готов</h2>
-            <p class="section-sub" id="route-summary-text" style="margin-bottom:0;"></p>
+            <p class="section-sub" id="route-summary-text"></p>
+            <button class="btn btn-soft" onclick="adjustRouteWithMentor()">Скорректировать маршрут с AI-ментором</button>
           </div>
 
           <div class="module-card">
@@ -1060,13 +1061,6 @@
                 <span>＋</span>
               </button>
               <div class="faq-a">Мы намеренно не открываем доступ сразу ко всем курсам. Слишком большой выбор парализует действия, рассеивает внимание и мешает дойти до реального результата. Поэтому ты движешься шаг за шагом по сфокусированному плану. А если цели изменятся или захочется изучить другую тему — всегда можно скорректировать маршрут, просто написав AI-ментору.</div>
-            </div>
-            <div class="faq-item">
-              <button class="faq-q" onclick="toggleFaq(this)">
-                <span>Где найти все курсы?</span>
-                <span>＋</span>
-              </button>
-              <div class="faq-a">Все модули собраны во вкладке «Маршрут», а групповые мастер-майнд разборы — во вкладке «Сообщество».</div>
             </div>
             <div class="faq-item">
               <button class="faq-q" onclick="toggleFaq(this)">
@@ -1186,7 +1180,7 @@
           </p>
           <ul class="list-check">
             <li><span>🤝</span><span>Регулярные групповые разборы в формате мастер-майнда</span></li>
-            <li><span>🧠</span><span>Прокачка soft skills и мышления</span></li>
+            <li><span>🧠</span><span>Прокачка soft skills и самопрезентации</span></li>
             <li><span>🎯</span><span>Отработка знаний на практике — решение реальных кейсов</span></li>
           </ul>
         </div>
@@ -1261,7 +1255,7 @@
         <p class="section-sub">При оплате на 3 месяца. Полный доступ к практике и сообществу.</p>
         <ul class="list-check">
           <li><span>✅</span><span>Работа в группах в формате мастер-майнда</span></li>
-          <li><span>✅</span><span>Прокачка soft skills и мышления</span></li>
+          <li><span>✅</span><span>Прокачка soft skills и самопрезентации</span></li>
           <li><span>✅</span><span>Отработка знаний на практике (решение реальных кейсов)</span></li>
           <li><span>✅</span><span>Обратная связь от экспертов</span></li>
         </ul>
@@ -1678,6 +1672,21 @@
       });
     }
 
+    function adjustRouteWithMentor() {
+      state.routeReady = false;
+      state.goals = [];
+      state.direction = '';
+      state.followup = '';
+      state.level = '';
+      state.levelFollowup = '';
+      state.time = '';
+      state.completedLessons = [];
+      saveState();
+      switchTab('mentor');
+      startChat();
+      addBotMessage('Без проблем! Давай заново соберём маршрут под твои текущие задачи.');
+    }
+
     function startChat() {
       const container = document.getElementById('chat-messages');
       container.innerHTML = '';
@@ -1688,7 +1697,7 @@
         return;
       }
 
-      addBotMessage('Привет! Я твой AI-ментор в UNI. Помогу собрать персональный маршрут обучения — ответь на несколько коротких вопросов.');
+      addBotMessage('Привет! Я твой AI-ментор в UNI с доступом к 100+ курсам по разным направлениям. Помогу собрать персональный маршрут обучения — ответь на несколько коротких вопросов.');
       setTimeout(() => askGoals(), 250);
     }
 
