@@ -1052,7 +1052,7 @@
 
             <div id="intro-video" class="video-box" onclick="playIntroVideo()">
               <div class="video-play-btn">▶</div>
-              <div class="video-caption">Смотреть видео-инструкцию (16:9)</div>
+              <div class="video-caption">Как будет проходить твое обучение</div>
             </div>
 
             <div class="faq-item">
@@ -1119,6 +1119,11 @@
           <div style="font-size: 13px; opacity: 0.9; line-height: 1.45;">
             Упорный и любознательный участник обучения.
           </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin:0 0 6px; font-size:16px;">Очки опыта</h3>
+          <div style="font-size:24px; font-weight:800; color:var(--primary);" id="profile-xp">0 XP</div>
         </div>
 
         <div class="card">
@@ -1403,6 +1408,8 @@
       time: '',
       routeReady: false,
       completedLessons: [],
+      xp: 0,
+      foundEasterEggs: 0,
       user: null,
       liveShown: false
     };
@@ -1508,7 +1515,19 @@
       showToast(authMode === 'login' ? 'Вы успешно вошли!' : 'Аккаунт создан!', true);
     }
 
+    function calculateXp() {
+      const lessonXp = (state.completedLessons ? state.completedLessons.length : 0) * 15;
+      const eggXp = (state.foundEasterEggs || 0) * 50;
+      return lessonXp + eggXp;
+    }
+
     function renderProfile() {
+      const xpEl = document.getElementById('profile-xp');
+      if (xpEl) {
+        const totalXp = calculateXp();
+        state.xp = totalXp;
+        xpEl.textContent = totalXp + ' XP';
+      }
       const card = document.getElementById('profile-account-card');
       const status = document.getElementById('profile-auth-status');
       const loginBtn = document.getElementById('header-login-btn');
@@ -1548,16 +1567,39 @@
       document.getElementById('live-banner').classList.remove('show');
     }
 
-    function playIntroVideo() {
-      if (videoLoading) return;
-      const box = document.getElementById('intro-video');
-      videoLoading = true;
+    const PRAISE_MESSAGES = [
+      'Отличный темп! Ты двигаешься к цели быстрее большинства',
+      'Супер! Каждый шаг закрепляет навык на практике',
+      'Так держать! Регулярность творит чудеса',
+      'Красиво! Ты уже на шаг ближе к уверенному результату',
+      'Мощно! Продолжай в том же духе'
+    ];
+
+    function randomViewers() {
+      return Math.floor(Math.random() * (463 - 47 + 1)) + 47;
+    }
+
+    function randomPraise() {
+      return PRAISE_MESSAGES[Math.floor(Math.random() * PRAISE_MESSAGES.length)];
+    }
+
+    function playVideoWithLoader(box, title) {
+      if (box.dataset.loading === '1') return;
+      box.dataset.loading = '1';
       box.innerHTML = '<div class="video-loader"></div><div class="video-status-msg">Загрузка видео...</div>';
       setTimeout(() => {
-        videoLoading = false;
-        box.innerHTML = '<div style="font-size:32px; margin-bottom:8px;">🚀</div><div class="video-status-msg">Видео уже в пути, попробуйте загрузить его позже</div>';
-        showToast('355 человек смотрят это обучение вместе с тобой');
-      }, 3000);
+        box.dataset.loading = '0';
+        box.innerHTML = '<div style="font-size:32px; margin-bottom:8px;">🚀</div><div class="video-status-msg">Видео уже в пути, попробуйте открыть позже</div>';
+        showToast(randomViewers() + ' человек смотрят это видео вместе с тобой');
+        setTimeout(() => {
+          showToast(randomPraise(), true);
+        }, 650);
+      }, 5000);
+    }
+
+    function playIntroVideo() {
+      const box = document.getElementById('intro-video');
+      playVideoWithLoader(box, 'Как будет проходить твое обучение');
     }
 
     /* Chat */
@@ -1787,8 +1829,12 @@
       list.innerHTML = '';
       dirInfo.lessons.forEach((title, idx) => {
         const done = state.completedLessons.includes(idx);
+        const wrapper = document.createElement('div');
+        wrapper.style.marginBottom = '12px';
+
         const item = document.createElement('div');
         item.className = 'lesson-item' + (done ? ' done' : '');
+        item.style.marginBottom = '6px';
         item.onclick = () => toggleLesson(idx, title);
         item.innerHTML =
           '<div class="lesson-check">' + (done ? '✓' : '') + '</div>' +
@@ -1796,7 +1842,21 @@
             '<div class="lesson-title">' + (idx + 1) + '. ' + escapeHtml(title) + '</div>' +
             '<div class="lesson-meta">5 минут • нажми, чтобы отметить просмотр</div>' +
           '</div>';
-        list.appendChild(item);
+
+        const vbox = document.createElement('div');
+        vbox.className = 'video-box';
+        vbox.style.margin = '6px 0 0';
+        vbox.innerHTML =
+          '<div class="video-play-btn">▶</div>' +
+          '<div class="video-caption">' + escapeHtml(title) + '</div>';
+        vbox.onclick = (e) => {
+          e.stopPropagation();
+          playVideoWithLoader(vbox, title);
+        };
+
+        wrapper.appendChild(item);
+        wrapper.appendChild(vbox);
+        list.appendChild(wrapper);
       });
 
       const doneCount = state.completedLessons.length;
@@ -1812,13 +1872,15 @@
         state.completedLessons = state.completedLessons.filter(x => x !== idx);
       } else {
         state.completedLessons.push(idx);
-        showToast('355 человек смотрят «' + title + '» вместе с тобой');
+        showToast(randomViewers() + ' человек смотрят «' + title + '» вместе с тобой');
         setTimeout(() => {
-          showToast('Ты молодец! Ты проходишь на 40% больше уроков, чем большинство', true);
+          showToast(randomPraise() + ' (+15 XP)', true);
         }, 700);
       }
+      state.xp = calculateXp();
       saveState();
       renderRoute();
+      renderProfile();
     }
 
     function toggleFaq(btn) {
