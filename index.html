@@ -622,6 +622,28 @@
       transition: width 0.3s ease;
     }
 
+    /* Строгие правила отступов между карточками, разделами и кнопками */
+    .card,
+    .module-card {
+      margin-bottom: 16px;
+    }
+
+    .btn + .btn {
+      margin-top: 10px;
+    }
+
+    .lesson-card {
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .lesson-card:last-child {
+      margin-bottom: 0;
+    }
+
     .lesson-item {
       display: flex;
       align-items: center;
@@ -630,7 +652,7 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       margin-bottom: 8px;
-      background: var(--surface-soft);
+      background: var(--surface);
       cursor: pointer;
     }
 
@@ -907,7 +929,11 @@
       border-top: 1px solid var(--border);
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 10px;
+    }
+
+    .modal-footer .btn + .btn {
+      margin-top: 0;
     }
 
     .input-group {
@@ -2001,15 +2027,15 @@
         const statusText = done ? 'Урок пройден' : (started ? 'Начат просмотр' : 'Еще не пройдено');
 
         const wrapper = document.createElement('div');
-        wrapper.style.marginBottom = '12px';
+        wrapper.className = 'lesson-card';
 
         const item = document.createElement('div');
         item.className = 'lesson-item' + (done ? ' done' : '');
-        item.style.marginBottom = '6px';
+        item.style.marginBottom = '8px';
         item.onclick = () => toggleLesson(idx, title);
         item.innerHTML =
           '<div class="lesson-info">' +
-            '<div class="lesson-title">' + escapeHtml(title) + '</div>' +
+            '<div class="lesson-title">' + (idx + 1) + '. ' + escapeHtml(title) + '</div>' +
           '</div>';
 
         const vbox = document.createElement('div');
@@ -2058,9 +2084,10 @@
         extraList.innerHTML = '';
         extra.forEach((title, i) => {
           const w = document.createElement('div');
-          w.style.marginBottom = '12px';
+          w.className = 'lesson-card';
           const item = document.createElement('div');
           item.className = 'lesson-item';
+          item.style.marginBottom = '8px';
           item.innerHTML = '<div class="lesson-info"><div class="lesson-title">' + (i + 1) + '. ' + escapeHtml(title) + '</div><div class="lesson-meta">Дополнительный модуль</div></div>';
           const vbox = document.createElement('div');
           vbox.className = 'video-box';
