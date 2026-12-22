@@ -2094,7 +2094,7 @@
     function openWebinarsModal() {
       const list = document.getElementById('webinars-list');
       list.innerHTML = '';
-      WEBINARS.forEach((w) => {
+      WEBINARS.forEach((w, idx) => {
         const card = document.createElement('div');
         card.className = 'card';
         card.style.boxShadow = 'none';
@@ -2106,11 +2106,17 @@
               '<div style="font-size:15px; font-weight:700;">' + escapeHtml(w.title) + '</div>' +
               '<div style="font-size:12px; color:var(--text-secondary);">' + escapeHtml(w.expert) + '</div>' +
             '</div>' +
-            '<button class="btn btn-primary" style="width:auto; padding:9px 14px; font-size:13px;" onclick="watchWebinar('' + escapeHtml(w.title).replace(/'/g, "\'") + '', '' + escapeHtml(w.expert).replace(/'/g, "\'") + '')">Смотреть</button>' +
+            '<button class="btn btn-primary" style="width:auto; padding:9px 14px; font-size:13px;" data-w-idx="' + idx + '" onclick="watchWebinarByIndex(' + idx + ')">Смотреть</button>' +
           '</div>';
         list.appendChild(card);
       });
       openModal('modal-webinars');
+    }
+
+    function watchWebinarByIndex(idx) {
+      const w = WEBINARS[idx];
+      if (!w) return;
+      watchWebinar(w.title, w.expert);
     }
 
     function watchWebinar(title, expert) {
