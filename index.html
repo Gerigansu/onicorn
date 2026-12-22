@@ -765,6 +765,7 @@
       border-radius: var(--radius);
       padding: 20px 18px;
       margin-top: 12px;
+      margin-bottom: 16px;
       box-shadow: var(--shadow);
     }
 
@@ -1591,7 +1592,31 @@
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        return raw ? { ...defaultState, ...JSON.parse(raw) } : { ...defaultState };
+        if (!raw) return { ...defaultState };
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+          return { ...defaultState };
+        }
+        return {
+          ...defaultState,
+          goals: Array.isArray(parsed.goals) ? parsed.goals.filter(x => typeof x === 'string') : [],
+          direction: typeof parsed.direction === 'string' ? parsed.direction : '',
+          followup: typeof parsed.followup === 'string' ? parsed.followup : '',
+          level: typeof parsed.level === 'string' ? parsed.level : '',
+          levelFollowup: typeof parsed.levelFollowup === 'string' ? parsed.levelFollowup : '',
+          time: typeof parsed.time === 'string' ? parsed.time : '',
+          routeReady: Boolean(parsed.routeReady),
+          completedLessons: Array.isArray(parsed.completedLessons) ? parsed.completedLessons.filter(n => Number.isInteger(n) && n >= 0) : [],
+          startedLessons: Array.isArray(parsed.startedLessons) ? parsed.startedLessons.filter(n => Number.isInteger(n) && n >= 0) : [],
+          extraLessons: Array.isArray(parsed.extraLessons) ? parsed.extraLessons.filter(x => typeof x === 'string') : [],
+          plan: ['FREE', 'Мастер', 'Все и сразу!'].includes(parsed.plan) ? parsed.plan : 'FREE',
+          xp: typeof parsed.xp === 'number' && Number.isFinite(parsed.xp) ? parsed.xp : 0,
+          foundEasterEggs: typeof parsed.foundEasterEggs === 'number' && Number.isFinite(parsed.foundEasterEggs) ? parsed.foundEasterEggs : 0,
+          user: (parsed.user && typeof parsed.user === 'object' && typeof parsed.user.email === 'string')
+            ? { email: parsed.user.email, name: typeof parsed.user.name === 'string' ? parsed.user.name : parsed.user.email }
+            : null,
+          liveShown: Boolean(parsed.liveShown)
+        };
       } catch (e) {
         return { ...defaultState };
       }
@@ -1984,8 +2009,10 @@
         state.time = t;
         state.routeReady = true;
         saveState();
-        showLiveBannerAfterDelay();
-        setTimeout(() => {
+        if (liveTimer) { clearTimeout(liveTimer); liveTimer = null; }
+        state.liveShown = true;
+        saveState();
+        liveTimer = setTimeout(() => {
           if (document.getElementById('tab-route').classList.contains('active')) {
             document.getElementById('live-banner').classList.add('show');
           }
@@ -2188,12 +2215,16 @@
           commTab.appendChild(joinCard);
         } else if (currentPlan === 'Все и сразу!') {
           joinCard.style.display = 'block';
+          joinCard.style.marginTop = '0';
+          joinCard.style.marginBottom = '16px';
           joinCard.innerHTML =
             '<p>Поздравляем! Вы часть поддерживающего сообщества! Теперь вы можете присоединиться к группе</p>' +
             '<button class="btn btn-primary" style="background:#fff; color:var(--primary);" onclick="showToast(\'Вы вступили в группу!\', true);">Вступить в группу</button>';
           commTab.insertBefore(joinCard, formatCard);
         } else {
           joinCard.style.display = 'block';
+          joinCard.style.marginTop = '12px';
+          joinCard.style.marginBottom = '16px';
           joinCard.innerHTML =
             '<span class="plan-badge">Всё и сразу!</span>' +
             '<h3>30 ₽ в день на 3 месяца</h3>' +
@@ -2235,7 +2266,7 @@
         card.style.marginBottom = '10px';
         card.innerHTML =
           '<div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">' +
-            '<img src="' + w.photo + '" alt="' + escapeHtml(w.expert) + '" style="width:44px; height:44px; border-radius:50%; object-fit:cover; flex-shrink:0;" />' +
+            '<img src="' + (w.photo.startsWith('data:image/svg+xml,') || w.photo.startsWith('https://') ? escapeHtml(w.photo) : '') + '" alt="' + escapeHtml(w.expert) + '" style="width:44px; height:44px; border-radius:50%; object-fit:cover; flex-shrink:0;" />' +
             '<div style="flex:1; min-width:0;">' +
               '<div style="font-size:15px; font-weight:700;">' + escapeHtml(w.title) + '</div>' +
               '<div style="font-size:12px; color:var(--text-secondary);">' + escapeHtml(w.expert) + '</div>' +
@@ -2289,7 +2320,10 @@
       const chat = document.getElementById('webinar-chat-messages');
       const row = document.createElement('div');
       row.style.fontSize = '13px';
-      row.innerHTML = '<strong>Вы:</strong> ' + escapeHtml(text);
+      const author = document.createElement('strong');
+      author.textContent = 'Вы: ';
+      row.appendChild(author);
+      row.appendChild(document.createTextNode(text));
       chat.appendChild(row);
       chat.scrollTop = chat.scrollHeight;
     }
