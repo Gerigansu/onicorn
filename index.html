@@ -1023,22 +1023,15 @@
 
       <!-- TAB 2: Route -->
       <section id="tab-route" class="tab-panel">
-        <div id="route-empty" class="card" style="text-align:center; padding: 28px 18px;">
-          <div style="font-size: 40px; margin-bottom: 10px;">🧭</div>
-          <h2 class="section-title">Маршрут ещё не создан</h2>
-          <p class="section-sub">Ответь на вопросы AI-ментора, и я соберу персональный маршрут обучения.</p>
-          <button class="btn btn-primary" onclick="switchTab('mentor')">Перейти к AI-ментору</button>
-        </div>
-
-        <div id="route-content" style="display:none;">
-          <div class="card">
-            <span class="pill" id="route-direction-pill">Твоё направление</span>
-            <h2 class="section-title" style="margin-top:10px;">Персональный маршрут готов</h2>
-            <p class="section-sub" id="route-summary-text"></p>
-            <button class="btn btn-soft" onclick="adjustRouteWithMentor()">Скорректировать маршрут с AI-ментором</button>
+        <div id="route-empty-wrap">
+          <div id="route-empty" class="card" style="text-align:center; padding: 28px 18px;">
+            <div style="font-size: 40px; margin-bottom: 10px;">🧭</div>
+            <h2 class="section-title">Маршрут ещё не создан</h2>
+            <p class="section-sub">Ответь на вопросы AI-ментора, и я соберу персональный маршрут обучения.</p>
+            <button class="btn btn-primary" onclick="switchTab('mentor')">Перейти к AI-ментору</button>
           </div>
 
-          <div class="module-card">
+          <div id="route-intro-module" class="module-card">
             <div class="module-header">
               <div>
                 <div class="module-num">Модуль 1</div>
@@ -1070,6 +1063,15 @@
               <div class="faq-a">Достаточно от 15–20 минут в день, чтобы сохранять темп и двигаться к цели.</div>
             </div>
           </div>
+        </div>
+
+        <div id="route-content" style="display:none;">
+          <div class="card">
+            <span class="pill" id="route-direction-pill">Твоё направление</span>
+            <h2 class="section-title" style="margin-top:10px;">Ваш персональный маршрут</h2>
+            <p class="section-sub" id="route-summary-text"></p>
+            <button class="btn btn-soft" onclick="adjustRouteWithMentor()">Скорректировать маршрут</button>
+          </div>
 
           <div class="module-card">
             <div class="module-header">
@@ -1089,6 +1091,17 @@
               </div>
             </div>
             <div id="lessons-list"></div>
+          </div>
+
+          <div id="extra-module-card" class="module-card" style="display:none;">
+            <div class="module-header">
+              <div>
+                <div class="module-num">Модуль</div>
+                <h3 class="module-title">Дополнительно</h3>
+              </div>
+              <span class="pill green" id="extra-counter">0</span>
+            </div>
+            <div id="extra-lessons-list"></div>
           </div>
 
           <div class="module-card">
@@ -1186,6 +1199,12 @@
           </div>
         </div>
 
+        <div class="card">
+          <h3 style="margin:0 0 6px; font-size:16px;">Моя подписка</h3>
+          <p class="section-sub" style="margin-bottom:10px;">Текущий тариф: <strong id="current-plan-label">FREE</strong></p>
+          <button class="btn btn-soft" onclick="openModal('modal-subscription')">Моя подписка</button>
+        </div>
+
         <div class="card" id="profile-account-card" style="display:none;">
           <h3 style="margin:0 0 6px; font-size:16px;">Аккаунт</h3>
           <p class="section-sub" id="profile-auth-status" style="margin-bottom:0;"></p>
@@ -1194,6 +1213,17 @@
 
       <!-- TAB 4: Community -->
       <section id="tab-community" class="tab-panel">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+            <div>
+              <span class="pill">Live</span>
+              <h3 style="margin:6px 0 4px; font-size:17px;">Эфиры</h3>
+              <p class="section-sub" style="margin:0;">8 живых эфиров по направлениям обучения и чат участников.</p>
+            </div>
+            <button class="btn btn-primary" style="width:auto; padding:10px 16px;" onclick="openWebinarsModal()">Эфиры</button>
+          </div>
+        </div>
+
         <div class="card">
           <span class="pill">Формат сообщества</span>
           <h2 class="section-title" style="margin-top:10px;">Мастер-майнды и практика в группах</h2>
@@ -1285,6 +1315,88 @@
       <div class="modal-footer">
         <button class="btn btn-primary" onclick="closeModal('modal-all-in'); showToast('Подписка «Всё и сразу!» выбрана', true);">Присоединиться</button>
         <button class="btn btn-outline" onclick="closeModal('modal-all-in')">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Subscription Plans -->
+  <div id="modal-subscription" class="modal-backdrop" onclick="backdropClose(event, 'modal-subscription')">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title">Моя подписка</h3>
+        <button class="modal-close" onclick="closeModal('modal-subscription')">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="card" style="box-shadow:none; margin-bottom:12px;">
+          <span class="pill">FREE</span>
+          <h4 style="margin:8px 0 6px; font-size:16px;">FREE (бесплатный тариф)</h4>
+          <ul class="list-check">
+            <li><span>•</span><span>Имеет ограниченное количество запросов AI-ментору</span></li>
+            <li><span>•</span><span>Нет доступа к эфирам и сообществу</span></li>
+            <li><span>•</span><span>Ограничение по количеству доступных курсов</span></li>
+          </ul>
+          <button class="btn btn-outline" style="margin-top:10px;" onclick="selectPlan('FREE')">Оформить подписку</button>
+        </div>
+
+        <div class="card" style="box-shadow:none; margin-bottom:12px;">
+          <span class="pill">Мастер</span>
+          <h4 style="margin:8px 0 6px; font-size:16px;">Мастер</h4>
+          <ul class="list-check">
+            <li><span>•</span><span>Доступ ко всем эфирам и записям</span></li>
+            <li><span>•</span><span>Запросы ai-ментору без ограничения</span></li>
+            <li><span>•</span><span>Доступны все курсы</span></li>
+            <li><span>•</span><span>Нет доступа к сообществу</span></li>
+            <li><span>•</span><span>Нет доступа к работе в группах</span></li>
+          </ul>
+          <button class="btn btn-soft" style="margin-top:10px;" onclick="selectPlan('Мастер')">Оформить подписку</button>
+        </div>
+
+        <div class="card" style="box-shadow:none; margin-bottom:0;">
+          <span class="pill green">Все и сразу!</span>
+          <h4 style="margin:8px 0 6px; font-size:16px;">Все и сразу!</h4>
+          <ul class="list-check">
+            <li><span>•</span><span>Все, что есть в тарифе Мастер</span></li>
+            <li><span>•</span><span>Доступ без ограничений к сообществу и его возможностям</span></li>
+          </ul>
+          <button class="btn btn-primary" style="margin-top:10px;" onclick="selectPlan('Все и сразу!')">Оформить подписку</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: 8 Webinars -->
+  <div id="modal-webinars" class="modal-backdrop" onclick="backdropClose(event, 'modal-webinars')">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title">Эфиры</h3>
+        <button class="modal-close" onclick="closeModal('modal-webinars')">×</button>
+      </div>
+      <div class="modal-body" id="webinars-list"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Watch Webinar + Chat & Reactions -->
+  <div id="modal-webinar-player" class="modal-backdrop" onclick="backdropClose(event, 'modal-webinar-player')">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title" id="webinar-player-title">Эфир</h3>
+        <button class="modal-close" onclick="closeModal('modal-webinar-player')">×</button>
+      </div>
+      <div class="modal-body">
+        <div id="webinar-expert-line" style="font-size:13px; color:var(--text-secondary); margin-bottom:8px;"></div>
+        <div id="webinar-video-box" class="video-box" style="margin:0 0 12px;"></div>
+
+        <div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+          <button class="opt-btn" onclick="sendWebinarReaction('🔥')">🔥 <span id="rx-fire">12</span></button>
+          <button class="opt-btn" onclick="sendWebinarReaction('❤️')">❤️ <span id="rx-heart">24</span></button>
+          <button class="opt-btn" onclick="sendWebinarReaction('👏')">👏 <span id="rx-clap">9</span></button>
+        </div>
+
+        <div id="webinar-chat-messages" style="max-height:160px; overflow-y:auto; display:flex; flex-direction:column; gap:6px; padding:8px; background:var(--surface-soft); border:1px solid var(--border); border-radius:12px; margin-bottom:8px;"></div>
+        <form style="display:flex; gap:6px;" onsubmit="sendWebinarChatMessage(event)">
+          <input id="webinar-chat-input" class="chat-input" type="text" placeholder="Написать в чат эфира..." autocomplete="off" />
+          <button type="submit" class="chat-send-btn">➤</button>
+        </form>
       </div>
     </div>
   </div>
@@ -1425,6 +1537,8 @@
       time: '',
       routeReady: false,
       completedLessons: [],
+      extraLessons: [],
+      plan: 'FREE',
       xp: 0,
       foundEasterEggs: 0,
       user: null,
@@ -1727,7 +1841,20 @@
         if (!state.routeReady) {
           addBotMessage('Записал! Можешь продолжить выбирать варианты в онбординге выше или написать детали — я учту их в маршруте.');
         } else {
-          addBotMessage('Понял тебя. Твой маршрут по направлению «' + state.direction + '» открыт во вкладке «Маршрут», а групповая практика — в «Сообществе».');
+          pendingExtraTopic = text;
+          addBotMessage('Отличный запрос! Могу добавить по теме «' + text + '» уроки в маршрут в модуль «Дополнительно». Добавить?');
+          renderInlineSingleOptions(['Добавить в «Дополнительно»', 'Пока не нужно'], (choice) => {
+            if (choice === 'Добавить в «Дополнительно»') {
+              const newLessons = [
+                text + ' — быстрый старт и практика',
+                text + ' — разбор частых ошибок и кейсов'
+              ];
+              state.extraLessons = [...(state.extraLessons || []), ...newLessons];
+              saveState();
+              addBotMessage('Добавил уроки по теме «' + text + '» в модуль «Дополнительно» во вкладке «Маршрут».');
+              renderInlineSingleOptions(['Открыть маршрут'], () => switchTab('route'));
+            }
+          });
         }
       }, 250);
     }
@@ -1739,19 +1866,11 @@
       });
     }
 
+    let pendingExtraTopic = '';
+
     function adjustRouteWithMentor() {
-      state.routeReady = false;
-      state.goals = [];
-      state.direction = '';
-      state.followup = '';
-      state.level = '';
-      state.levelFollowup = '';
-      state.time = '';
-      state.completedLessons = [];
-      saveState();
       switchTab('mentor');
-      startChat();
-      addBotMessage('Без проблем! Давай заново соберём маршрут под твои текущие задачи.');
+      addBotMessage('Напиши, что хочешь скорректировать или добавить в маршрут — например, AI-инструменты для работы в твоём направлении или тему, которую нужно разобрать подробнее.');
     }
 
     function startChat() {
@@ -1830,14 +1949,14 @@
     }
 
     function renderRoute() {
-      const empty = document.getElementById('route-empty');
+      const emptyWrap = document.getElementById('route-empty-wrap');
       const content = document.getElementById('route-content');
       if (!state.routeReady) {
-        empty.style.display = 'block';
+        emptyWrap.style.display = 'block';
         content.style.display = 'none';
         return;
       }
-      empty.style.display = 'none';
+      emptyWrap.style.display = 'none';
       content.style.display = 'block';
 
       const dirInfo = DIRECTIONS[state.direction] || DIRECTIONS['Дизайн'];
@@ -1890,6 +2009,32 @@
       document.getElementById('module2-counter').textContent = doneCount + ' / ' + total;
       document.getElementById('module2-pct').textContent = pct + '%';
       document.getElementById('module2-fill').style.width = pct + '%';
+
+      const extraCard = document.getElementById('extra-module-card');
+      const extraList = document.getElementById('extra-lessons-list');
+      const extra = state.extraLessons || [];
+      if (extra.length > 0) {
+        extraCard.style.display = 'block';
+        document.getElementById('extra-counter').textContent = extra.length + ' урока';
+        extraList.innerHTML = '';
+        extra.forEach((title, i) => {
+          const w = document.createElement('div');
+          w.style.marginBottom = '12px';
+          const item = document.createElement('div');
+          item.className = 'lesson-item';
+          item.innerHTML = '<div class="lesson-info"><div class="lesson-title">' + (i + 1) + '. ' + escapeHtml(title) + '</div><div class="lesson-meta">Дополнительный модуль</div></div>';
+          const vbox = document.createElement('div');
+          vbox.className = 'video-box';
+          vbox.style.margin = '6px 0 0';
+          vbox.innerHTML = '<div class="video-play-btn">▶</div><div class="video-caption">' + escapeHtml(title) + '</div>';
+          vbox.onclick = (e) => { e.stopPropagation(); playVideoWithLoader(vbox, title); };
+          w.appendChild(item);
+          w.appendChild(vbox);
+          extraList.appendChild(w);
+        });
+      } else {
+        extraCard.style.display = 'none';
+      }
     }
 
     function toggleLesson(idx, title) {
@@ -1922,6 +2067,95 @@
         .replace(/"/g, '&quot;');
     }
 
+
+    const WEBINARS = [
+      { title: 'Тренды веб-дизайна и интерфейсов', expert: 'Анна Соколова', avatar: '🎨' },
+      { title: 'Композиция и свет в коммерческой съёмке', expert: 'Дмитрий Волков', avatar: '📷' },
+      { title: 'Монтаж Reels и YouTube без воды', expert: 'Максим Орлов', avatar: '🎬' },
+      { title: 'Воронки и запуски для экспертов', expert: 'Мария Полянская', avatar: '🚀' },
+      { title: 'AI-инструменты в ежедневной работе', expert: 'Илья Морозов', avatar: '🤖' },
+      { title: 'Упаковка портфолио и поиск клиентов', expert: 'Елена Лебедева', avatar: '💼' },
+      { title: 'Сторителлинг и уверенная самопрезентация', expert: 'Артём Новиков', avatar: '🎤' },
+      { title: 'Монетизация навыков на фрилансе', expert: 'Ольга Павлова', avatar: '💡' }
+    ];
+
+    let webinarReactions = { fire: 12, heart: 24, clap: 9 };
+    let webinarTimer = null;
+
+    function selectPlan(planName) {
+      state.plan = planName;
+      saveState();
+      const el = document.getElementById('current-plan-label');
+      if (el) el.textContent = planName;
+      closeModal('modal-subscription');
+      showToast('Оформлен тариф «' + planName + '»', true);
+    }
+
+    function openWebinarsModal() {
+      const list = document.getElementById('webinars-list');
+      list.innerHTML = '';
+      WEBINARS.forEach((w) => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.style.boxShadow = 'none';
+        card.style.marginBottom = '10px';
+        card.innerHTML =
+          '<div style="display:flex; align-items:center; gap:12px;">' +
+            '<div style="width:44px; height:44px; border-radius:50%; background:var(--primary-soft); display:flex; align-items:center; justify-content:center; font-size:22px; flex-shrink:0;">' + w.avatar + '</div>' +
+            '<div style="flex:1; min-width:0;">' +
+              '<div style="font-size:15px; font-weight:700;">' + escapeHtml(w.title) + '</div>' +
+              '<div style="font-size:12px; color:var(--text-secondary);">' + escapeHtml(w.expert) + '</div>' +
+            '</div>' +
+            '<button class="btn btn-primary" style="width:auto; padding:9px 14px; font-size:13px;" onclick="watchWebinar('' + escapeHtml(w.title).replace(/'/g, "\'") + '', '' + escapeHtml(w.expert).replace(/'/g, "\'") + '')">Смотреть</button>' +
+          '</div>';
+        list.appendChild(card);
+      });
+      openModal('modal-webinars');
+    }
+
+    function watchWebinar(title, expert) {
+      closeModal('modal-webinars');
+      document.getElementById('webinar-player-title').textContent = title;
+      document.getElementById('webinar-expert-line').textContent = 'Эксперт: ' + expert;
+      const box = document.getElementById('webinar-video-box');
+      box.innerHTML = '<div class="video-loader"></div><div class="video-status-msg">Загрузка видео...</div>';
+      const chat = document.getElementById('webinar-chat-messages');
+      chat.innerHTML = '<div style="font-size:12px; color:var(--text-secondary);"><strong>Модератор:</strong> Добро пожаловать в комнату эфира!</div>';
+      if (webinarTimer) clearTimeout(webinarTimer);
+      webinarTimer = setTimeout(() => {
+        box.innerHTML = '<div style="font-size:30px; margin-bottom:8px;">⏳</div><div class="video-status-msg">Эфир скоро начнется, никуда не уходите</div>';
+      }, 5000);
+      openModal('modal-webinar-player');
+    }
+
+    function sendWebinarReaction(type) {
+      if (type === '🔥') { webinarReactions.fire++; document.getElementById('rx-fire').textContent = webinarReactions.fire; }
+      if (type === '❤️') { webinarReactions.heart++; document.getElementById('rx-heart').textContent = webinarReactions.heart; }
+      if (type === '👏') { webinarReactions.clap++; document.getElementById('rx-clap').textContent = webinarReactions.clap; }
+      const chat = document.getElementById('webinar-chat-messages');
+      const row = document.createElement('div');
+      row.style.fontSize = '12px';
+      row.textContent = 'Вы отправили реакцию ' + type;
+      chat.appendChild(row);
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    function sendWebinarChatMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById('webinar-chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      const chat = document.getElementById('webinar-chat-messages');
+      const row = document.createElement('div');
+      row.style.fontSize = '13px';
+      row.innerHTML = '<strong>Вы:</strong> ' + escapeHtml(text);
+      chat.appendChild(row);
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    const planLabel = document.getElementById('current-plan-label');
+    if (planLabel && state.plan) planLabel.textContent = state.plan;
     startChat();
     renderProfile();
     if (state.routeReady && !state.liveShown) {
