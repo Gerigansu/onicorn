@@ -14,14 +14,11 @@
       --primary-soft: #eeecff;
       --accent: #00b894;
       --accent-soft: #e6f9f4;
-      --warning: #ff9f43;
-      --warning-soft: #fff4e6;
       --text: #1a1d2b;
       --text-secondary: #687086;
       --border: #e7e9f2;
       --shadow: 0 8px 24px rgba(26, 29, 43, 0.06);
       --radius: 18px;
-      --radius-sm: 12px;
       --header-h: 58px;
       --nav-h: 68px;
     }
@@ -42,7 +39,6 @@
       overflow: hidden;
     }
 
-    /* Mobile-first app shell */
     .app-shell {
       position: relative;
       display: flex;
@@ -64,6 +60,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
       background: rgba(255, 255, 255, 0.96);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
@@ -74,6 +71,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
+      min-width: 0;
     }
 
     .brand-logo {
@@ -89,6 +87,7 @@
       justify-content: center;
       letter-spacing: 0.4px;
       box-shadow: 0 4px 12px rgba(91, 75, 255, 0.3);
+      flex-shrink: 0;
     }
 
     .brand-name {
@@ -102,6 +101,32 @@
       color: var(--text-secondary);
       font-weight: 500;
       margin-top: -2px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .header-login-btn {
+      appearance: none;
+      border: 1.5px solid #d9d5ff;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: none;
+    }
+
+    .header-login-btn.visible {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
 
     .header-status {
@@ -148,7 +173,7 @@
       display: flex;
     }
 
-    /* Seamless AI-mentor chat (no box inside box) */
+    /* Seamless AI-mentor chat */
     #tab-mentor {
       padding: 0;
       background: var(--surface);
@@ -161,7 +186,7 @@
       overflow-y: auto;
       overflow-x: hidden;
       -webkit-overflow-scrolling: touch;
-      padding: 16px 16px 24px;
+      padding: 16px 16px 20px;
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -209,16 +234,12 @@
       color: var(--text-secondary);
       margin-bottom: 4px;
       margin-left: 4px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
     }
 
     /* Inline options inside chat stream */
     .inline-options-wrap {
       align-self: flex-start;
       width: 100%;
-      max-width: 100%;
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -264,26 +285,55 @@
       color: #fff;
       font-size: 14px;
       font-weight: 700;
-      padding: 11px 20px;
+      padding: 10px 18px;
       border-radius: 14px;
       cursor: pointer;
-      box-shadow: 0 4px 14px rgba(91, 75, 255, 0.25);
     }
 
     .opt-confirm-btn:disabled {
       opacity: 0.45;
       cursor: not-allowed;
-      box-shadow: none;
     }
 
-    .chat-footer-note {
+    /* Chat composer (write to AI mentor) */
+    .chat-composer {
       flex-shrink: 0;
-      padding: 10px 16px;
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
       border-top: 1px solid var(--border);
       background: var(--surface);
-      font-size: 12px;
-      color: var(--text-secondary);
-      text-align: center;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chat-input {
+      flex: 1;
+      min-width: 0;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: 999px;
+      padding: 11px 16px;
+      font-size: 15px;
+      color: var(--text);
+      outline: none;
+    }
+
+    .chat-input:focus {
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    .chat-send-btn {
+      appearance: none;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 11px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      flex-shrink: 0;
     }
 
     /* Live Banner & Toast Notifications */
@@ -352,7 +402,6 @@
       flex-shrink: 0;
     }
 
-    /* In-lesson floating toast */
     .toast-stack {
       position: absolute;
       top: calc(var(--header-h) + env(safe-area-inset-top) + 12px);
@@ -457,7 +506,7 @@
       margin: 2px 0 0;
     }
 
-    /* 16x9 Video Player in Module 1 */
+    /* 16x9 Video Player */
     .video-box {
       position: relative;
       width: 100%;
@@ -490,17 +539,11 @@
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
       margin-bottom: 10px;
       padding-left: 4px;
-      transition: transform 0.15s ease;
-    }
-
-    .video-box:active .video-play-btn {
-      transform: scale(0.94);
     }
 
     .video-caption {
       font-size: 13px;
       font-weight: 700;
-      opacity: 0.95;
     }
 
     .video-loader {
@@ -520,7 +563,6 @@
       max-width: 280px;
     }
 
-    /* FAQ Accordion */
     .faq-item {
       border-top: 1px solid var(--border);
     }
@@ -552,7 +594,6 @@
       display: block;
     }
 
-    /* Progress & Lessons */
     .progress-wrap {
       margin: 10px 0 14px;
     }
@@ -591,7 +632,6 @@
       margin-bottom: 8px;
       background: var(--surface-soft);
       cursor: pointer;
-      transition: all 0.15s ease;
     }
 
     .lesson-item.done {
@@ -636,7 +676,6 @@
       margin-top: 2px;
     }
 
-    /* Buttons */
     .btn {
       width: 100%;
       appearance: none;
@@ -646,7 +685,7 @@
       font-size: 15px;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 0.12s ease, opacity 0.12s ease;
+      transition: transform 0.12s ease;
     }
 
     .btn:active {
@@ -670,12 +709,6 @@
       color: var(--primary);
     }
 
-    .btn-danger-soft {
-      background: #fff0f1;
-      color: #d63031;
-    }
-
-    /* Practice CTA */
     .practice-banner {
       background: linear-gradient(135deg, #5b4bff 0%, #7d5bff 100%);
       color: #fff;
@@ -703,42 +736,38 @@
       color: var(--primary);
     }
 
-    /* Community Blurred Preview */
-    .community-preview-wrap {
-      position: relative;
+    /* Community CTA card (clean, uncramped, with button) */
+    .community-join-card {
+      background: linear-gradient(135deg, #22263f 0%, #3d3478 100%);
+      color: #fff;
       border-radius: var(--radius);
-      overflow: hidden;
-      border: 1px solid var(--border);
-      background: #fff;
+      padding: 20px 18px;
       margin-top: 12px;
+      box-shadow: var(--shadow);
     }
 
-    .blurred-feed {
-      padding: 14px;
-      filter: blur(4px);
-      opacity: 0.7;
-      user-select: none;
-      pointer-events: none;
-    }
-
-    .fake-post {
-      padding: 12px;
-      border-radius: 12px;
-      background: var(--surface-soft);
+    .community-join-card .plan-badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
       margin-bottom: 10px;
     }
 
-    .community-overlay {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 20px;
-      background: rgba(255, 255, 255, 0.62);
-      backdrop-filter: blur(2px);
+    .community-join-card h3 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .community-join-card p {
+      margin: 0 0 16px;
+      font-size: 14px;
+      line-height: 1.45;
+      color: rgba(255, 255, 255, 0.88);
     }
 
     /* Profile */
@@ -807,7 +836,7 @@
       background: var(--primary-soft);
     }
 
-    /* Flex Modals with internal scroll */
+    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -943,7 +972,7 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- Header (without Медоед button) -->
+    <!-- Header -->
     <header class="app-header">
       <div class="brand">
         <div class="brand-logo">UNI</div>
@@ -952,13 +981,16 @@
           <div class="brand-sub">AI-обучение и практика</div>
         </div>
       </div>
-      <div class="header-status">
-        <span class="status-dot"></span>
-        <span>Онлайн</span>
+      <div class="header-actions">
+        <button id="header-login-btn" class="header-login-btn" onclick="openAuthModal('login')">Войти</button>
+        <div class="header-status">
+          <span class="status-dot"></span>
+          <span>Онлайн</span>
+        </div>
       </div>
     </header>
 
-    <!-- Live Webinar Banner (appears 5s after route creation) -->
+    <!-- Live Webinar Banner -->
     <div id="live-banner" class="live-banner" onclick="openModal('modal-live')">
       <div class="live-text">
         <span class="live-badge">Эфир скоро</span>
@@ -968,17 +1000,24 @@
       <button class="live-close" onclick="event.stopPropagation(); hideLiveBanner();" aria-label="Закрыть">×</button>
     </div>
 
-    <!-- Floating notifications (shown when watching lessons) -->
+    <!-- Floating notifications -->
     <div id="toast-stack" class="toast-stack"></div>
 
     <!-- Main Views -->
     <main class="app-main">
-      <!-- TAB 1: Seamless AI-Mentor Chat -->
+      <!-- TAB 1: Seamless AI-Mentor Chat with Composer -->
       <section id="tab-mentor" class="tab-panel active">
         <div id="chat-messages" class="chat-messages"></div>
-        <div class="chat-footer-note">
-          Все варианты ответов появляются прямо внутри диалога выше
-        </div>
+        <form class="chat-composer" onsubmit="sendUserMessage(event)">
+          <input
+            id="chat-input"
+            class="chat-input"
+            type="text"
+            placeholder="Напиши вопрос AI-ментору..."
+            autocomplete="off"
+          />
+          <button type="submit" class="chat-send-btn">Отправить</button>
+        </form>
       </section>
 
       <!-- TAB 2: Route -->
@@ -986,7 +1025,7 @@
         <div id="route-empty" class="card" style="text-align:center; padding: 28px 18px;">
           <div style="font-size: 40px; margin-bottom: 10px;">🧭</div>
           <h2 class="section-title">Маршрут ещё не создан</h2>
-          <p class="section-sub">Ответь на несколько вопросов AI-ментора, и я соберу персональную программу под твою цель и уровень.</p>
+          <p class="section-sub">Ответь на вопросы AI-ментора, и я соберу персональный маршрут обучения.</p>
           <button class="btn btn-primary" onclick="switchTab('mentor')">Перейти к AI-ментору</button>
         </div>
 
@@ -997,7 +1036,6 @@
             <p class="section-sub" id="route-summary-text" style="margin-bottom:0;"></p>
           </div>
 
-          <!-- Module 1 -->
           <div class="module-card">
             <div class="module-header">
               <div>
@@ -1007,10 +1045,9 @@
               <span class="pill green">Старт</span>
             </div>
             <p class="section-sub" style="margin-bottom: 6px;">
-              Уроки идут короткими блоками по 5 минут: сначала смотришь суть, затем закрепляешь на практике и отмечаешь прогресс. Во время просмотра будут всплывать подсказки и статистика потока.
+              Уроки идут короткими блоками по 5 минут: смотришь суть, отмечаешь прогресс и получаешь подсказки во время просмотра.
             </p>
 
-            <!-- 16x9 Video Player with 3s loading state -->
             <div id="intro-video" class="video-box" onclick="playIntroVideo()">
               <div class="video-play-btn">▶</div>
               <div class="video-caption">Смотреть видео-инструкцию (16:9)</div>
@@ -1021,25 +1058,24 @@
                 <span>Как посмотреть все курсы?</span>
                 <span>＋</span>
               </button>
-              <div class="faq-a">После прохождения базового маршрута в разделе «Маршрут» откроется полный каталог направлений и мини-курсов под твои цели.</div>
+              <div class="faq-a">После прохождения базового маршрута в разделе «Маршрут» откроется полный каталог направлений и мини-курсов.</div>
             </div>
             <div class="faq-item">
               <button class="faq-q" onclick="toggleFaq(this)">
                 <span>Где найти все курсы?</span>
                 <span>＋</span>
               </button>
-              <div class="faq-a">Все доступные модули собраны во вкладке «Маршрут», а групповые разборы и практика — во вкладке «Сообщество».</div>
+              <div class="faq-a">Все модули собраны во вкладке «Маршрут», а групповые мастер-майнд разборы — во вкладке «Сообщество».</div>
             </div>
             <div class="faq-item">
               <button class="faq-q" onclick="toggleFaq(this)">
                 <span>Сколько времени нужно в день?</span>
                 <span>＋</span>
               </button>
-              <div class="faq-a">Достаточно от 5 до 15 минут в день, чтобы уверенно двигаться вперёд и сохранять регулярность без выгорания.</div>
+              <div class="faq-a">Достаточно от 5 до 15 минут в день, чтобы сохранять темп и двигаться к цели.</div>
             </div>
           </div>
 
-          <!-- Module 2 -->
           <div class="module-card">
             <div class="module-header">
               <div>
@@ -1060,7 +1096,6 @@
             <div id="lessons-list"></div>
           </div>
 
-          <!-- Module 3 -->
           <div class="module-card">
             <div class="module-header">
               <div>
@@ -1069,11 +1104,10 @@
               </div>
               <span class="pill">Финал</span>
             </div>
-            <p class="section-sub">Закрепи результат короткой проверкой и сохрани свой прогресс, чтобы не потерять открытый маршрут.</p>
+            <p class="section-sub">Закрепи результат короткой проверкой и сохрани прогресс в аккаунте.</p>
             <button class="btn btn-primary" onclick="openAuthModal('register')">Следующий шаг</button>
           </div>
 
-          <!-- Practice CTA -->
           <div class="practice-banner">
             <h3>Практикуйся в группе с живыми людьми и получай обратную связь от экспертов!</h3>
             <p>Подписка «Всё и сразу!» — 30 ₽ в день на 3 месяца.</p>
@@ -1087,25 +1121,25 @@
         <div class="rank-card">
           <span class="pill" style="background: rgba(255,255,255,0.16); color:#fff;">Твоё звание</span>
           <div class="rank-title">🍯 Медоед</div>
-          <div style="font-size: 13px; opacity: 0.88; line-height: 1.45;">
-            Упорный и любознательный исследователь. Выдаётся тем, кто начал обучение и прошёл первые шаги маршрута.
+          <div style="font-size: 13px; opacity: 0.9; line-height: 1.45;">
+            Упорный и любознательный участник обучения.
           </div>
         </div>
 
         <div class="card">
-          <h3 style="margin:0 0 8px; font-size:16px;">Аккаунт</h3>
-          <p class="section-sub" id="profile-auth-status" style="margin-bottom:12px;">
-            Ты сейчас в гостевом режиме. Войди в аккаунт, чтобы синхронизировать прогресс между устройствами.
+          <h3 style="margin:0 0 8px; font-size:16px;">Как ты получил звание</h3>
+          <p class="section-sub" style="margin-bottom:0;">
+            Звание «Медоед» присваивается за старт обучения, прохождение онбординга с AI-ментором и первые отмеченные уроки маршрута.
           </p>
-          <button class="btn btn-primary" onclick="openAuthModal('login')">Войти</button>
         </div>
 
         <div class="card">
-          <h3 style="margin:0 0 8px; font-size:16px;">Привилегии звания «Медоед»</h3>
+          <h3 style="margin:0 0 8px; font-size:16px;">Привилегии</h3>
           <ul class="list-check">
             <li><span>✅</span><span>Персональный маршрут от AI-ментора</span></li>
             <li><span>✅</span><span>Доступ к базовым 5-минутным урокам</span></li>
             <li><span>✅</span><span>Трекер прогресса и развития Soft skills</span></li>
+            <li><span>✅</span><span>Ранние уведомления о живых эфирах</span></li>
           </ul>
         </div>
 
@@ -1125,7 +1159,10 @@
           </div>
         </div>
 
-        <button class="btn btn-danger-soft" onclick="resetOnboarding()">Сбросить онбординг и пройти заново</button>
+        <div class="card" id="profile-account-card" style="display:none;">
+          <h3 style="margin:0 0 6px; font-size:16px;">Аккаунт</h3>
+          <p class="section-sub" id="profile-auth-status" style="margin-bottom:0;"></p>
+        </div>
       </section>
 
       <!-- TAB 4: Community -->
@@ -1134,36 +1171,24 @@
           <span class="pill">Формат сообщества</span>
           <h2 class="section-title" style="margin-top:10px;">Мастер-майнды и практика в группах</h2>
           <p class="section-sub" style="margin-bottom:8px;">
-            Это работа в группах в формате мастер-майнда с прокачкой soft skills, мышления и отработкой знаний на практике через решение реальных кейсов.
+            Это работа в группах в формате мастер-майнда с прокачкой soft skills, мышления и отработкой знаний на практике (решение реальных кейсов).
           </p>
           <ul class="list-check">
             <li><span>🤝</span><span>Регулярные групповые разборы в формате мастер-майнда</span></li>
-            <li><span>🧠</span><span>Прокачка soft skills и сильного практического мышления</span></li>
-            <li><span>🎯</span><span>Отработка знаний на практике — решение реальных кейсов с обратной связью</span></li>
+            <li><span>🧠</span><span>Прокачка soft skills и мышления</span></li>
+            <li><span>🎯</span><span>Отработка знаний на практике — решение реальных кейсов</span></li>
           </ul>
         </div>
 
-        <div class="community-preview-wrap">
-          <div class="blurred-feed">
-            <div class="fake-post">
-              <strong>Анна К. • Разбор кейса</strong>
-              <p style="margin:6px 0 0; font-size:13px;">Поделилась решением практического задания после мастер-майнда, жду ваших комментариев!</p>
-            </div>
-            <div class="fake-post">
-              <strong>Дмитрий В. • Мастер-майнд</strong>
-              <p style="margin:6px 0 0; font-size:13px;">Встречаемся в четверг на разбор реальных кейсов в мини-группе.</p>
-            </div>
-            <div class="fake-post">
-              <strong>Мария С. • Soft skills</strong>
-              <p style="margin:6px 0 0; font-size:13px;">Конспект с практики по аргументации и презентации идей.</p>
-            </div>
-          </div>
-          <div class="community-overlay">
-            <div style="font-size:32px; margin-bottom:6px;">🔒</div>
-            <h3 style="margin:0 0 6px; font-size:17px;">Доступ по подписке «Всё и сразу!»</h3>
-            <p style="margin:0 0 14px; font-size:13px; color:var(--text-secondary);">30 ₽ в день на 3 месяца</p>
-            <button class="btn btn-primary" style="max-width:240px;" onclick="openModal('modal-all-in')">Открыть доступ</button>
-          </div>
+        <div class="community-join-card">
+          <span class="plan-badge">Всё и сразу!</span>
+          <h3>30 ₽ в день на 3 месяца</h3>
+          <p>
+            Полный доступ к групповым мастер-майндам, разбору реальных кейсов и обратной связи от экспертов.
+          </p>
+          <button class="btn btn-primary" style="background:#fff; color:var(--primary);" onclick="openModal('modal-all-in')">
+            Присоединиться
+          </button>
         </div>
       </section>
     </main>
@@ -1246,7 +1271,7 @@
       </div>
       <div class="modal-body">
         <p class="section-sub" id="auth-modal-desc">
-          Введите данные для зарегистрированных пользователей, чтобы продолжить обучение.
+          Введите данные для зарегистрированных пользователей или перейдите к регистрации.
         </p>
         <div class="input-group" id="auth-name-group" style="display:none;">
           <label for="auth-name">Имя</label>
@@ -1269,13 +1294,13 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'uni_app_state_v3';
+    const STORAGE_KEY = 'uni_app_state_v4';
 
     const DIRECTIONS = {
       'Дизайн': {
         title: 'Основы дизайна',
-        followup: 'Отличный выбор! В дизайне важна насмотренность и практика. С чего хочется начать?',
-        followupOptions: ['Визуальные концепции', 'Figma с нуля', 'Сборка портфолио'],
+        followup: 'Отличный выбор! Что тебе интереснее в дизайне?',
+        followupOptions: ['Визуальные концепции', 'Интерфейсы и Figma', 'Портфолио'],
         lessons: [
           'Композиция и визуальная иерархия',
           'Типографика без ошибок',
@@ -1285,7 +1310,7 @@
       },
       'Фотография': {
         title: 'Основы фотографии',
-        followup: 'Круто! В фотографии всё решает свет и идея. Какой жанр тебе ближе?',
+        followup: 'Круто! Какой формат съёмки ближе?',
         followupOptions: ['Портретная съёмка', 'Предметная съёмка', 'Лайфстайл'],
         lessons: [
           'Свет и объём в кадре',
@@ -1296,7 +1321,7 @@
       },
       'Маркетинг': {
         title: 'Основы маркетинга',
-        followup: 'Сильное направление! Какой фокус сейчас для тебя важнее?',
+        followup: 'Сильное направление! Какой фокус важнее?',
         followupOptions: ['Контент и соцсети', 'Запуски продуктов', 'Аналитика и воронки'],
         lessons: [
           'Понимание аудитории и потребностей',
@@ -1307,7 +1332,7 @@
       },
       'Разработка': {
         title: 'Основы разработки',
-        followup: 'Отлично! Что хочется создавать в первую очередь?',
+        followup: 'Отлично! Что хочется собирать?',
         followupOptions: ['Веб-сайты и интерфейсы', 'Боты и автоматизация', 'Приложения'],
         lessons: [
           'Как устроен современный веб',
@@ -1319,7 +1344,6 @@
     };
 
     const defaultState = {
-      step: 0,
       goals: [],
       direction: '',
       followup: '',
@@ -1358,11 +1382,18 @@
       document.getElementById('tab-' + tabId).classList.add('active');
       const btn = document.querySelector('.nav-btn[data-tab="' + tabId + '"]');
       if (btn) btn.classList.add('active');
+
+      const loginBtn = document.getElementById('header-login-btn');
+      if (tabId === 'profile') {
+        loginBtn.classList.add('visible');
+        renderProfile();
+      } else {
+        loginBtn.classList.remove('visible');
+      }
+
       if (tabId === 'route') renderRoute();
-      if (tabId === 'profile') renderProfile();
     }
 
-    /* Modals */
     function openModal(id) {
       document.getElementById(id).classList.add('open');
     }
@@ -1422,19 +1453,23 @@
       saveState();
       closeModal('modal-auth');
       renderProfile();
-      showToast(authMode === 'login' ? 'Вы успешно вошли!' : 'Аккаунт создан и маршрут сохранён!', true);
+      showToast(authMode === 'login' ? 'Вы успешно вошли!' : 'Аккаунт создан!', true);
     }
 
     function renderProfile() {
+      const card = document.getElementById('profile-account-card');
       const status = document.getElementById('profile-auth-status');
+      const loginBtn = document.getElementById('header-login-btn');
       if (state.user) {
-        status.innerHTML = 'Вы вошли как <strong>' + escapeHtml(state.user.name) + '</strong> (' + escapeHtml(state.user.email) + '). Прогресс сохраняется автоматически.';
+        card.style.display = 'block';
+        status.innerHTML = 'Вы вошли как <strong>' + escapeHtml(state.user.name) + '</strong> (' + escapeHtml(state.user.email) + ').';
+        loginBtn.textContent = 'Аккаунт';
       } else {
-        status.textContent = 'Ты сейчас в гостевом режиме. Войди в аккаунт, чтобы синхронизировать прогресс между устройствами.';
+        card.style.display = 'none';
+        loginBtn.textContent = 'Войти';
       }
     }
 
-    /* Toasts */
     function showToast(text, isSuccess) {
       const stack = document.getElementById('toast-stack');
       const el = document.createElement('div');
@@ -1461,7 +1496,6 @@
       document.getElementById('live-banner').classList.remove('show');
     }
 
-    /* Video 16x9 in Module 1 */
     function playIntroVideo() {
       if (videoLoading) return;
       const box = document.getElementById('intro-video');
@@ -1474,7 +1508,7 @@
       }, 3000);
     }
 
-    /* Chat Onboarding (Inline options inside dialogue) */
+    /* Chat */
     function addBotMessage(text) {
       const container = document.getElementById('chat-messages');
       const row = document.createElement('div');
@@ -1562,6 +1596,23 @@
       scrollChatBottom();
     }
 
+    function sendUserMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      addUserMessage(text);
+
+      setTimeout(() => {
+        if (!state.routeReady) {
+          addBotMessage('Записал! Можешь продолжить выбрать варианты в онбординге выше или задать любой вопрос по обучению.');
+        } else {
+          addBotMessage('Понял тебя. Твой маршрут по направлению «' + state.direction + '» открыт во вкладке «Маршрут», а групповая практика — в «Сообществе».');
+        }
+      }, 250);
+    }
+
     function scrollChatBottom() {
       const container = document.getElementById('chat-messages');
       requestAnimationFrame(() => {
@@ -1574,23 +1625,17 @@
       container.innerHTML = '';
 
       if (state.routeReady) {
-        addBotMessage('С возвращением! Твой персональный маршрут по направлению «' + state.direction + '» уже готов.');
-        renderInlineSingleOptions(['Открыть маршрут', 'Пройти опрос заново'], (choice) => {
-          if (choice === 'Открыть маршрут') {
-            switchTab('route');
-          } else {
-            resetOnboarding();
-          }
-        });
+        addBotMessage('Маршрут по направлению «' + state.direction + '» готов. Можешь задать вопрос в чате или открыть обучение.');
+        renderInlineSingleOptions(['Открыть маршрут'], () => switchTab('route'));
         return;
       }
 
-      addBotMessage('Привет! Я твой AI-ментор в UNI. Помогу собрать короткий и понятный маршрут обучения под тебя.');
+      addBotMessage('Привет! Я твой AI-ментор в UNI. Помогу собрать маршрут обучения.');
       setTimeout(() => askGoals(), 250);
     }
 
     function askGoals() {
-      addBotMessage('1. Какие цели сейчас важнее всего? Можно выбрать несколько вариантов:');
+      addBotMessage('1. Какие цели сейчас важнее всего? Можно выбрать несколько:');
       renderInlineMultiOptions(
         ['Освоить новую профессию', 'Прокачать навыки', 'Запустить свой проект', 'Систематизировать знания'],
         (goals) => {
@@ -1637,13 +1682,12 @@
         saveState();
         showLiveBannerAfterDelay();
         setTimeout(() => {
-          addBotMessage('Готово! Я собрал твой маршрут по направлению «' + state.direction + '» (' + state.time + ' в день). Переходи в обучение!');
+          addBotMessage('Готово! Маршрут по направлению «' + state.direction + '» (' + state.time + ' в день) собран.');
           renderInlineSingleOptions(['Открыть мой маршрут'], () => switchTab('route'));
         }, 250);
       });
     }
 
-    /* Route */
     function renderRoute() {
       const empty = document.getElementById('route-empty');
       const content = document.getElementById('route-content');
@@ -1705,18 +1749,6 @@
       btn.querySelector('span:last-child').textContent = isOpen ? '−' : '＋';
     }
 
-    function resetOnboarding() {
-      localStorage.removeItem(STORAGE_KEY);
-      state = { ...defaultState };
-      if (liveTimer) {
-        clearTimeout(liveTimer);
-        liveTimer = null;
-      }
-      hideLiveBanner();
-      switchTab('mentor');
-      startChat();
-    }
-
     function escapeHtml(str) {
       return String(str)
         .replace(/&/g, '&amp;')
@@ -1725,7 +1757,6 @@
         .replace(/"/g, '&quot;');
     }
 
-    // Init
     startChat();
     renderProfile();
     if (state.routeReady && !state.liveShown) {
