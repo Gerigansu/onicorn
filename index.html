@@ -1235,7 +1235,7 @@
             <li><span>🧠</span><span>Прокачка soft skills и самопрезентации</span></li>
             <li><span>🎯</span><span>Отработка знаний на практике — решение реальных кейсов</span></li>
           </ul>
-          <button class="btn btn-primary" style="margin-top:12px;" onclick="openModal('modal-all-in')">Присоединиться</button>
+          <button class="btn btn-primary format-join-btn" style="margin-top:12px;" onclick="openModal('modal-all-in')">Присоединиться</button>
         </div>
 
         <div class="community-join-card">
@@ -1361,6 +1361,22 @@
           </ul>
           <button class="btn btn-primary" style="margin-top:10px;" onclick="selectPlan('Все и сразу!')">Оформить подписку</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Webinars Locked for FREE -->
+  <div id="modal-webinars-locked" class="modal-backdrop" onclick="backdropClose(event, 'modal-webinars-locked')">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title">Эфиры</h3>
+        <button class="modal-close" onclick="closeModal('modal-webinars-locked')">×</button>
+      </div>
+      <div class="modal-body">
+        <p class="section-sub" style="margin:0;">Доступно на тарифах Мастер и Все и сразу!</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" onclick="closeModal('modal-webinars-locked'); openModal('modal-subscription');">Открыть доступ</button>
       </div>
     </div>
   </div>
@@ -1573,11 +1589,18 @@
       if (btn) btn.classList.add('active');
 
       const loginBtn = document.getElementById('header-login-btn');
+      const statusEl = document.querySelector('.header-status');
       if (tabId === 'profile') {
         loginBtn.classList.add('visible');
+        if (statusEl) {
+          statusEl.innerHTML = '<span>' + escapeHtml(state.plan || 'FREE') + '</span>';
+        }
         renderProfile();
       } else {
         loginBtn.classList.remove('visible');
+        if (statusEl) {
+          statusEl.innerHTML = '<span class="status-dot"></span><span>Онлайн</span>';
+        }
       }
 
       if (tabId === 'route') renderRoute();
@@ -2086,17 +2109,52 @@
       const el = document.getElementById('current-plan-label');
       if (el) el.textContent = currentPlan;
 
+      const statusEl = document.querySelector('.header-status');
+      const profileTab = document.getElementById('tab-profile');
+      if (statusEl && profileTab && profileTab.classList.contains('active')) {
+        statusEl.innerHTML = '<span>' + escapeHtml(currentPlan) + '</span>';
+      }
+
       const commTab = document.getElementById('tab-community');
       if (!commTab) return;
       const cards = commTab.querySelectorAll('.card');
+      const formatCard = cards[1];
       const joinCard = commTab.querySelector('.community-join-card');
-      // cards[0] — Эфиры (остаётся видимым для уведомления при нажатии), cards[1] — Формат сообщества
-      if (currentPlan === 'FREE') {
-        if (cards[1]) cards[1].style.display = 'none';
-        if (joinCard) joinCard.style.display = 'none';
-      } else {
-        if (cards[1]) cards[1].style.display = 'block';
-        if (joinCard) joinCard.style.display = 'block';
+
+      if (formatCard) {
+        formatCard.style.display = 'block';
+        let formatJoinBtn = formatCard.querySelector('.format-join-btn');
+        if (currentPlan === 'Все и сразу!') {
+          if (formatJoinBtn) formatJoinBtn.style.display = 'none';
+        } else {
+          if (!formatJoinBtn) {
+            formatJoinBtn = document.createElement('button');
+            formatJoinBtn.className = 'btn btn-primary format-join-btn';
+            formatJoinBtn.style.marginTop = '12px';
+            formatJoinBtn.textContent = 'Присоединиться';
+            formatJoinBtn.onclick = () => openModal('modal-all-in');
+            formatCard.appendChild(formatJoinBtn);
+          }
+          formatJoinBtn.style.display = 'block';
+        }
+      }
+
+      if (joinCard) {
+        if (currentPlan === 'FREE') {
+          joinCard.style.display = 'none';
+        } else if (currentPlan === 'Все и сразу!') {
+          joinCard.style.display = 'block';
+          joinCard.innerHTML =
+            '<p>Поздравляем! Вы часть поддерживающего сообщества! Теперь вы можете присоединиться к группе</p>' +
+            '<button class="btn btn-primary" style="background:#fff; color:var(--primary);" onclick="showToast(\'Вы вступили в группу!\', true);">Вступить в группу</button>';
+        } else {
+          joinCard.style.display = 'block';
+          joinCard.innerHTML =
+            '<span class="plan-badge">Всё и сразу!</span>' +
+            '<h3>30 ₽ в день на 3 месяца</h3>' +
+            '<p>Полный доступ к групповым мастер-майндам, разбору реальных кейсов и обратной связи от экспертов.</p>' +
+            '<button class="btn btn-primary" style="background:#fff; color:var(--primary);" onclick="openModal(\'modal-all-in\')">Присоединиться</button>';
+        }
       }
     }
 
@@ -2111,8 +2169,7 @@
     function openWebinarsModal() {
       const currentPlan = state.plan || 'FREE';
       if (currentPlan === 'FREE') {
-        showToast('Эфиры не доступны на данном тарифе. Смените тариф в разделе «Моя подписка».');
-        openModal('modal-subscription');
+        openModal('modal-webinars-locked');
         return;
       }
       const list = document.getElementById('webinars-list');
