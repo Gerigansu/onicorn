@@ -1228,6 +1228,9 @@
           <h2 class="shelf-section-title">Мерч</h2>
           <div class="shelf-grid" id="shelf-merch"></div>
         </div>
+        <div style="margin-top: 18px; margin-bottom: 8px;">
+          <button type="button" class="btn btn-outline" onclick="resetAllTestData()">Сбросить</button>
+        </div>
       </section>
 
       <!-- TAB 4: Community -->
@@ -1828,8 +1831,8 @@
       {
         id: 'q7',
         key: 'directions',
-        multi: true,
-        q: 'Вопрос 7. Какие направления тебе хотелось бы изучить подробнее? (можно выбрать несколько вариантов)',
+        multi: false,
+        q: 'Вопрос 7. Какие направления тебе хотелось бы изучить подробнее?',
         options: [
           'Дизайн',
           'Фотография и ретушь',
@@ -2594,13 +2597,14 @@
           if (step.id === 'q1') state.goals = chosen;
           if (step.id === 'q7') {
             const validDirs = ['Дизайн', 'Фотография и ретушь', 'Видео и монтаж', 'Продвижение и продюсирование'];
-            state.selectedDirections = chosen.filter(x => validDirs.includes(x));
-            if (chosen.includes('Несколько направлений одновременно') && state.selectedDirections.length === 0) {
+            if (validDirs.includes(ans)) {
+              state.selectedDirections = [ans];
+              state.direction = ans;
+            } else if (ans === 'Несколько направлений одновременно') {
               state.selectedDirections = validDirs;
-            }
-            if (state.selectedDirections.length > 0) {
-              state.direction = state.selectedDirections[0];
+              state.direction = 'Интересно все!';
             } else {
+              state.selectedDirections = [];
               state.direction = 'Интересно все!';
             }
           }
@@ -3036,6 +3040,43 @@
       }
       state.learningArchive = arch;
       saveState();
+    }
+
+    function resetAllTestData() {
+      state.goals = [];
+      state.direction = '';
+      state.selectedDirections = [];
+      state.directionAnswers = {};
+      state.activity = '';
+      state.desiredResult = '';
+      state.experience = '';
+      state.startFormat = '';
+      state.entryInterest = '';
+      state.followup = '';
+      state.level = '';
+      state.levelFollowup = '';
+      state.time = '';
+      state.routeReady = false;
+      state.completedLessons = [];
+      state.startedLessons = [];
+      state.extraLessons = [];
+      state.xp = 0;
+      state.foundEasterEggs = 0;
+      state.learningArchive = {
+        miniCourses: [],
+        advancedCourses: [],
+        extraCourses: [],
+        wantToLearn: []
+      };
+      onboardingQueue = [];
+      onboardingDirAnswers = {};
+      saveState();
+      renderRoute();
+      renderShelf();
+      renderProfile();
+      switchTab('mentor');
+      startChat();
+      showToast('Маршрут, онбординг, дополнительное и история сброшены', true);
     }
 
     function restartOnboardingKeepProgress() {
