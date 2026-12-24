@@ -213,6 +213,7 @@
       font-size: 15px;
       line-height: 1.45;
       word-wrap: break-word;
+      white-space: pre-line;
     }
 
     .msg-row.bot .msg-bubble {
@@ -1044,6 +1045,30 @@
     .shelf-archive-item:last-child {
       margin-bottom: 0;
     }
+    .mode-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+    .mode-badge.mentor {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: #d9d5ff;
+    }
+    .mode-badge.coach {
+      background: #e6f9f4;
+      color: #007a62;
+      border-color: #a7e8d6;
+    }
+    .coach-context-btn {
+      margin-top: 8px;
+      width: 100%;
+    }
 
   </style>
 </head>
@@ -1055,6 +1080,7 @@
         <div class="brand-logo">UNI</div>
       </div>
       <div class="header-actions">
+        <span id="mode-badge" class="mode-badge mentor" onclick="toggleChatModeManual()" title="Переключить режим AI-ментор / AI-коуч">Режим AI-ментора</span>
         <button id="header-auth-btn" class="header-login-btn visible" onclick="handleHeaderAuthClick()">Профиль</button>
       </div>
     </header>
@@ -2204,6 +2230,9 @@
       time: '',
       routeReady: false,
       completedLessons: [],
+      startedLessons: [],
+      selectedDirections: [],
+      directionAnswers: {},
       extraLessons: [],
       plan: 'FREE',
       xp: 0,
@@ -2279,6 +2308,7 @@
       if (btn) btn.classList.add('active');
 
       updateHeaderAuthButton();
+    updateModeBadge();
       if (tabId === 'route') renderRoute();
       if (tabId === 'shelf') renderShelf();
     }
@@ -2529,6 +2559,122 @@
       scrollChatBottom();
     }
 
+    let chatMode = 'MENTOR'; // 'MENTOR' | 'COACH'
+    let coachSignalHistory = [];
+    let coachDeclined = false;
+
+    function updateModeBadge() {
+      const badge = document.getElementById('mode-badge');
+      if (!badge) return;
+      if (chatMode === 'COACH') {
+        badge.textContent = 'Режим AI-коуча';
+        badge.classList.remove('mentor');
+        badge.classList.add('coach');
+      } else {
+        badge.textContent = 'Режим AI-ментора';
+        badge.classList.remove('coach');
+        badge.classList.add('mentor');
+      }
+    }
+
+    function setChatMode(mode, reasonText) {
+      chatMode = mode === 'COACH' ? 'COACH' : 'MENTOR';
+      updateModeBadge();
+      if (reasonText) {
+        addBotMessage(reasonText);
+      }
+    }
+
+    function toggleChatModeManual() {
+      if (chatMode === 'COACH') {
+        coachDeclined = false;
+        setChatMode('MENTOR', 'Переключился в режим AI-ментора. Подскажу программы, уроки и шаги по маршруту.');
+      } else {
+        coachDeclined = false;
+        setChatMode('COACH', 'Включил режим AI-коуча. Расскажи, что сейчас происходит, какая цель или что мешает сделать следующий шаг.');
+      }
+    }
+
+    function activateCoachFromRoute(lessonTitle, lessonNum) {
+      switchTab('mentor');
+      coachDeclined = false;
+      const dir = resolveOnboardingDirection();
+      setChatMode(
+        'COACH',
+        'Контекст из маршрута: урок ' + lessonNum + ' «' + lessonTitle + '»' +
+        (dir && dir !== 'Интересно все!' ? ' (' + dir + ')' : '') +
+        '.\n\nЧто сейчас вызывает наибольшее напряжение — непонятен первый шаг, не хватает времени или есть сомнения в результате?'
+      );
+      renderInlineSingleOptions([
+        'Разбить урок на шаг 5 минут',
+        'Разобрать сомнения и страх',
+        'Вернуться в режим AI-ментора'
+      ], (choice) => {
+        if (choice === 'Разбить урок на шаг 5 минут') {
+          addBotMessage('Какое самое маленькое действие по теме «' + lessonTitle + '» ты готов сделать за ближайшие 5 минут без оценки результата?');
+        } else if (choice === 'Разобрать сомнения и страх') {
+          addBotMessage('Что именно кажется самым рискованным в этом уроке: сделать неидеально, потратить время впустую или не разобраться с инструментом?');
+        } else {
+          setChatMode('MENTOR', 'Вернулся в режим AI-ментора. Можем продолжить подбор материалов или открыть маршрут.');
+          renderInlineSingleOptions(['Открыть маршрут'], () => switchTab('route'));
+        }
+      });
+    }
+
+    function detectCoachIntent(text) {
+      const t = String(text || '').toLowerCase().trim();
+      const isPureInfoQuestion = /^(как сделать|как пользоваться|как научиться|как составить|какие навыки|что такое|где найти|сколько стоит)/i.test(t) &&
+        !/почему у меня не получается|не могу начать|не знаю.*(хочу|выбрать|начать)|боюсь|сомнева/i.test(t);
+
+      const directPatterns = [
+        /хочу поговорить с коучем/i,
+        /мне нужен коуч/i,
+        /включи(те)?\s+(режим\s+)?коуч/i,
+        /провед[ёе]м коуч-сессию/i,
+        /разбраться в себе/i,
+        /поработать над собой/i,
+        /личную консультацию/i,
+        /подумать вместе/i,
+        /разбер[ёе]м мою ситуацию/i,
+        /найти решение/i,
+        /поставить (себе )?цел/i,
+        /понять,?\s*чего я действительно хочу/i
+      ];
+      if (directPatterns.some(r => r.test(t))) {
+        return { level: 1, category: 'direct' };
+      }
+
+      if (isPureInfoQuestion) {
+        return { level: 0, category: 'info' };
+      }
+
+      const contextualPatterns = [
+        /не знаю,?\s*(чем хочу заниматься|с чего начать|что у меня получается|как начать зарабатывать|как оценить)/i,
+        /не могу (выбрать|определиться|заставить|довести|организовать|сосредоточиться|начать|принять решение)/i,
+        /не понимаю,?\s*(чего хочу|в чём мои сильные|зачем мне продолжать|как перейти|куда развиваться|что со мной|почему у меня не получается|что меня останавливает|почему постоянно возвращаюсь)/i,
+        /найти себя|не своим делом|изменить свою жизнь|много идей/i,
+        /нет мотивации|откладываю|начинаю и бросаю|потерял\(а\) интерес|не хватает сил|регулярност|отвлекаюсь|устал\(а\) от|застрял\(а\)/i,
+        /боюсь|нет таланта|недостаточно хорошо|с нуля|страшно менять|сомневаюсь|поздно начинать|ошибиться|не уверен\(а\)|показывать свои работы|критики|лучше меня/i,
+        /на потом|долго готовлюсь|много планирую|соблюдать план|нахожу причины|несколько дел|последовательным/i,
+        /сменить профессию|новый профессиональный уровень|вырос\(ла\) из|работать на себя|востребованным|превратить увлечение|своё место|собственный проект/i,
+        /расставить приоритеты|план развития|спланировать|отслеживать свой прогресс|оценить результат/i,
+        /запутался|внутреннее сопротивление|сам\(а\) себе мешаю|баланс между работой/i,
+        /нужна поддержка|выслушали|выговориться|со стороны|правильно ли я поступаю|не хватает уверенности|обсудить свою ситуацию|честную обратную связь|не замечаю|что делать дальше/i
+      ];
+
+      // Guard: do not trigger on single bare word like "страшно", "сложно", "не знаю"
+      const wordCount = t.split(/\s+/).filter(Boolean).length;
+      if (wordCount <= 1 && /^(страшно|сложно|не знаю|трудно)$/i.test(t)) {
+        return { level: 0, category: 'bare_word' };
+      }
+
+      if (contextualPatterns.some(r => r.test(t))) {
+        return { level: 2, category: 'contextual' };
+      }
+
+      return { level: 0, category: 'none' };
+    }
+
     function sendUserMessage(e) {
       e.preventDefault();
       const input = document.getElementById('chat-input');
@@ -2538,31 +2684,77 @@
       addUserMessage(text);
 
       setTimeout(() => {
-        const isCoachState = /устал|перегруз|не успева|брос|ничего не дела|прокраст|сомнева|не знаю с чего|запута|мотивац|страх/i.test(text);
+        const intent = detectCoachIntent(text);
+        if (intent.level >= 1) {
+          coachSignalHistory.push(intent.category);
+          if (coachSignalHistory.length > 5) coachSignalHistory.shift();
+        }
+        const repeatedSignal = coachSignalHistory.filter(c => c === intent.category && intent.category !== 'none').length >= 2;
+
         const found = findProgramsAndLessons(text);
         const wantsCatalog = /программ|курс|чему|изуч|список|все направления|какие есть/i.test(text);
 
-        if (isCoachState) {
-          addBotMessage(
-            'Похоже, сейчас есть напряжение или нехватка опоры — давай без критики и давления. Иногда за откладыванием стоит перегрузка, неясный первый шаг или нехватка конкретной методики.\n\n' +
-            'Что сейчас ближе: уменьшить шаг до 5 минут и разобраться в задаче (режим коуча) или подобрать точный микроурок по теме?'
+        // Level 1: Direct activation -> immediately switch to COACH
+        if (intent.level === 1) {
+          coachDeclined = false;
+          setChatMode(
+            'COACH',
+            'Включаю режим AI-коуча. Давай спокойно разберёмся с твоим запросом — без готовых шаблонов и давления.\n\nС чего хочешь начать: с формулировки цели, текущего состояния или выбора следующего шага?'
           );
-          renderInlineSingleOptions(['Разобрать шаг (AI-коуч)', 'Подобрать микроурок (AI-ментор)', 'Открыть маршрут'], (choice) => {
-            if (choice === 'Разобрать шаг (AI-коуч)') {
-              addBotMessage('Какой один небольшой результат был бы для тебя достаточным сегодня — без попытки закрыть весь курс сразу?');
-            } else if (choice === 'Подобрать микроурок (AI-ментор)') {
+          renderInlineSingleOptions(['Сформулировать цель', 'Разобрать сомнения', 'Вернуться к AI-ментору'], (choice) => {
+            if (choice === 'Сформулировать цель') {
+              addBotMessage('Какой результат через 4 недели показал бы тебе, что ты двигаешься в нужную сторону?');
+            } else if (choice === 'Разобрать сомнения') {
+              addBotMessage('Что сейчас ощущается как главный барьер — неопределённость, нехватка времени или страх ошибки?');
+            } else {
+              setChatMode('MENTOR', 'Переключился в режим AI-ментора. Продолжаем подбор материалов.');
+            }
+          });
+          return;
+        }
+
+        // If already in COACH mode, stay in COACH and conduct coaching dialogue (with option to return)
+        if (chatMode === 'COACH') {
+          if (/ментор|курс|программ|маршрут|вернуться/i.test(text) && found.length > 0) {
+            setChatMode('MENTOR', 'Переключаюсь в режим AI-ментора, чтобы подобрать материалы по запросу.');
+          } else {
+            addBotMessage(
+              'Слышу тебя. Если отбросить ожидания окружающих, какой один небольшой шаг сейчас выглядит наиболее реалистичным?\n\n' +
+              (found.length > 0
+                ? 'При необходимости я могу параллельно подтянуть урок из программы «' + found[0].program.title + '».'
+                : 'Можем остаться в коучинговом разборе или перейти к подбору программы в режиме AI-ментора.')
+            );
+            renderInlineSingleOptions(['Продолжить разбор с коучем', 'Перейти в режим AI-ментора'], (choice) => {
+              if (choice === 'Перейти в режим AI-ментора') {
+                setChatMode('MENTOR', 'Переключился в режим AI-ментора.');
+              }
+            });
+            return;
+          }
+        }
+
+        // Level 2 / Level 3: Soft proposal without forced switching
+        if (intent.level === 2 && !coachDeclined) {
+          const msg = repeatedSignal
+            ? 'Мы уже несколько раз возвращаемся к этому затруднению. Возможно, стоит немного остановиться и разобраться, что для тебя сейчас действительно важно. Хочешь попробуем в формате коучингового диалога?'
+            : 'Похоже, здесь важно не только найти информацию, но и разобраться, что именно тебя останавливает. Хочешь, я помогу тебе исследовать эту ситуацию в формате коучингового диалога?';
+
+          addBotMessage(msg);
+          renderInlineSingleOptions(['Да, включить AI-коуча', 'Нет, лучше ответ ментора'], (choice) => {
+            if (choice === 'Да, включить AI-коуча') {
+              coachDeclined = false;
+              setChatMode('COACH', 'Перешёл в режим AI-коуча. Расскажи подробнее, что сейчас происходит в этой ситуации?');
+            } else {
+              coachDeclined = true;
+              setChatMode('MENTOR', 'Хорошо, остаёмся в режиме AI-ментора.');
               if (found.length > 0) {
                 const top = found[0];
                 const l = top.lessons[0];
                 addBotMessage(
-                  'Для точечного старта подойдёт урок из «Программы ' + top.program.num + '. ' + top.program.title + '» (' + top.direction + '):\n' +
+                  'Ближайший материал из «Программы ' + top.program.num + '. ' + top.program.title + '» (' + top.direction + '):\n' +
                   (l ? '• ' + l.title + ' — ' + l.desc : '• Модуль ' + top.program.modules[0].num + ': ' + top.program.modules[0].title)
                 );
-              } else {
-                addBotMessage('Напиши инструмент или задачу (например: Figma, свет, монтаж, УТП) — найду релевантный микроурок в базе Школы.');
               }
-            } else {
-              switchTab('route');
             }
           });
           return;
@@ -2653,10 +2845,11 @@
           if (step.id === 'q1') state.goals = chosen;
           if (step.id === 'q7') {
             const validDirs = ['Дизайн', 'Фотография и ретушь', 'Видео и монтаж', 'Продвижение и продюсирование'];
-            if (validDirs.includes(ans)) {
-              state.selectedDirections = [ans];
-              state.direction = ans;
-            } else if (ans === 'Несколько направлений одновременно') {
+            const picked = chosen.find(c => validDirs.includes(c));
+            if (picked) {
+              state.selectedDirections = [picked];
+              state.direction = picked;
+            } else if (chosen.includes('Несколько направлений одновременно')) {
               state.selectedDirections = validDirs;
               state.direction = 'Интересно все!';
             } else {
@@ -2860,9 +3053,21 @@
         statusLine.style.marginTop = '6px';
         statusLine.textContent = statusText;
 
+        const coachBtn = document.createElement('button');
+        coachBtn.type = 'button';
+        coachBtn.className = 'btn btn-soft coach-context-btn';
+        coachBtn.style.padding = '9px 12px';
+        coachBtn.style.fontSize = '13px';
+        coachBtn.textContent = 'Позвать AI-коуча по уроку';
+        coachBtn.onclick = (e) => {
+          e.stopPropagation();
+          activateCoachFromRoute(title, idx + 1);
+        };
+
         wrapper.appendChild(item);
         wrapper.appendChild(vbox);
         wrapper.appendChild(statusLine);
+        wrapper.appendChild(coachBtn);
         list.appendChild(wrapper);
       });
 
@@ -3253,7 +3458,7 @@
         card.style.marginBottom = '10px';
         card.innerHTML =
           '<div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">' +
-            '<img src="' + (w.photo.startsWith('data:image/svg+xml,') || w.photo.startsWith('https://') ? escapeHtml(w.photo) : '') + '" alt="' + escapeHtml(w.expert) + '" style="width:44px; height:44px; border-radius:50%; object-fit:cover; flex-shrink:0;" />' +
+            '<img src="' + (w.photo.startsWith('data:image/svg+xml,') || w.photo.startsWith('data:image/svg+xml;base64,') || w.photo.startsWith('https://') ? escapeHtml(w.photo) : '') + '" alt="' + escapeHtml(w.expert) + '" style="width:44px; height:44px; border-radius:50%; object-fit:cover; flex-shrink:0;" />' +
             '<div style="flex:1; min-width:0;">' +
               '<div style="font-size:15px; font-weight:700;">' + escapeHtml(w.title) + '</div>' +
               '<div style="font-size:12px; color:var(--text-secondary);">' + escapeHtml(w.expert) + '</div>' +
@@ -3324,4 +3529,3 @@
   </script>
 </body>
 </html>
-
