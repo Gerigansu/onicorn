@@ -2101,18 +2101,46 @@
       addUserMessage(text);
 
       setTimeout(() => {
+        const isCoachState = /устал|перегруз|не успева|брос|ничего не дела|прокраст|сомнева|не знаю с чего|запута|мотивац|страх/i.test(text);
         const found = findProgramsAndLessons(text);
         const wantsCatalog = /программ|курс|чему|изуч|список|все направления|какие есть/i.test(text);
+
+        if (isCoachState) {
+          addBotMessage(
+            'Похоже, сейчас есть напряжение или нехватка опоры — давай без критики и давления. Иногда за откладыванием стоит перегрузка, неясный первый шаг или нехватка конкретной методики.\n\n' +
+            'Что сейчас ближе: уменьшить шаг до 5 минут и разобраться в задаче (режим коуча) или подобрать точный микроурок по теме?'
+          );
+          renderInlineSingleOptions(['Разобрать шаг (AI-коуч)', 'Подобрать микроурок (AI-ментор)', 'Открыть маршрут'], (choice) => {
+            if (choice === 'Разобрать шаг (AI-коуч)') {
+              addBotMessage('Какой один небольшой результат был бы для тебя достаточным сегодня — без попытки закрыть весь курс сразу?');
+            } else if (choice === 'Подобрать микроурок (AI-ментор)') {
+              if (found.length > 0) {
+                const top = found[0];
+                const l = top.lessons[0];
+                addBotMessage(
+                  'Для точечного старта подойдёт урок из «Программы ' + top.program.num + '. ' + top.program.title + '» (' + top.direction + '):\n' +
+                  (l ? '• ' + l.title + ' — ' + l.desc : '• Модуль ' + top.program.modules[0].num + ': ' + top.program.modules[0].title)
+                );
+              } else {
+                addBotMessage('Напиши инструмент или задачу (например: Figma, свет, монтаж, УТП) — найду релевантный микроурок в базе Школы.');
+              }
+            } else {
+              switchTab('route');
+            }
+          });
+          return;
+        }
+
         if (found.length > 0) {
           const top = found[0];
           const p = top.program;
           const lessonsPreview = top.lessons.length > 0
-            ? top.lessons.map(l => '• ' + l.title).join('\n')
+            ? top.lessons.map(l => '• ' + l.title + (l.desc ? ' — ' + l.desc : '')).join('\n')
             : p.modules.map(m => '• Модуль ' + m.num + ': ' + m.title).join('\n');
           addBotMessage(
             'Нашёл по твоему запросу: «Программа ' + p.num + '. ' + p.title + '» (' + top.direction + ').\n' +
             'Цель: ' + p.goal + '\n\n' +
-            'Подходящие темы:\n' + lessonsPreview
+            'Наиболее релевантные материалы:\n' + lessonsPreview
           );
           if (state.routeReady) {
             pendingExtraTopic = text;
@@ -2132,24 +2160,12 @@
           }
         } else if (wantsCatalog) {
           const summary = EDUCATIONAL_PROGRAMS.map(d => '• ' + d.name + ' (' + d.programs.length + ' программы: Основы, Базовая, Продвинутый уровень, Повышение квалификации)').join('\n');
-          addBotMessage('У меня есть доступ ко всем 16 образовательным программам UNI:\n\n' + summary + '\n\nНапиши направление или интересующую тему — покажу модули и уроки.');
-        } else if (!state.routeReady) {
-          addBotMessage('Записал! Можешь продолжить выбирать варианты в онбординге выше или спросить про любую программу (дизайн, фото, видео, продвижение).');
+          addBotMessage('У меня есть доступ ко всем 16 образовательным программам UNI:\n\n' + summary + '\n\nНапиши направление или задачу — подберу нужный урок без прохождения курса целиком.');
         } else {
-          pendingExtraTopic = text;
-          addBotMessage('Отличный запрос! Могу добавить по теме «' + text + '» уроки в маршрут в модуль «Дополнительно». Добавить?');
-          renderInlineSingleOptions(['Добавить в «Дополнительно»', 'Пока не нужно'], (choice) => {
-            if (choice === 'Добавить в «Дополнительно»') {
-              const newLessons = [
-                text + ' — быстрый старт и практика',
-                text + ' — разбор частых ошибок и кейсов'
-              ];
-              state.extraLessons = [...(state.extraLessons || []), ...newLessons];
-              saveState();
-              addBotMessage('Добавил уроки по теме «' + text + '» в модуль «Дополнительно» во вкладке «Маршрут».');
-              renderInlineSingleOptions(['Открыть маршрут'], () => switchTab('route'));
-            }
-          });
+          addBotMessage(
+            'В базе образовательных программ UNI я не нашёл точного совпадения по запросу «' + text + '», поэтому не буду выдумывать несуществующий урок.\n\n' +
+            'Уточни направление (дизайн, фотография и ретушь, видео и монтаж, продвижение и продюсирование) или инструмент — подберу ближайший материал.'
+          );
         }
       }, 250);
     }
