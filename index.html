@@ -990,6 +990,61 @@
     @keyframes spin {
       to { transform: rotate(360deg); }
     }
+  
+    /* Shelf (Полка) 2-column grid */
+    .shelf-section {
+      margin-bottom: 18px;
+    }
+    .shelf-section-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin: 0 0 10px;
+      color: var(--text);
+    }
+    .shelf-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .shelf-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 12px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 82px;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+    .shelf-card:active {
+      transform: scale(0.98);
+    }
+    .shelf-card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.3;
+    }
+    .shelf-card-meta {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 6px;
+      font-weight: 600;
+    }
+    .shelf-archive-item {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+    .shelf-archive-item:last-child {
+      margin-bottom: 0;
+    }
+
   </style>
 </head>
 <body>
@@ -998,17 +1053,10 @@
     <header class="app-header">
       <div class="brand">
         <div class="brand-logo">UNI</div>
-        <div>
-          <div class="brand-name">UNI</div>
-          <div class="brand-sub">AI-обучение и практика</div>
-        </div>
+        <div class="brand-name">UNI</div>
       </div>
       <div class="header-actions">
-        <button id="header-login-btn" class="header-login-btn" onclick="openAuthModal('login')">Войти</button>
-        <div class="header-status">
-          <span class="status-dot"></span>
-          <span>Онлайн</span>
-        </div>
+        <button id="header-auth-btn" class="header-login-btn visible" onclick="handleHeaderAuthClick()">Профиль</button>
       </div>
     </header>
 
@@ -1144,93 +1192,42 @@
             <p>Подписка «Всё и сразу!» — 30 ₽ в день на 3 месяца.</p>
             <button class="btn" onclick="openModal('modal-all-in')">Присоединиться</button>
           </div>
+          <div class="card" style="margin-top:16px; text-align:center;">
+            <h3 style="margin:0 0 6px; font-size:16px;">Пройти онбординг еще раз</h3>
+            <p class="section-sub" style="margin-bottom:12px;">Весь текущий прогресс сохранится в разделе «Мое обучение».</p>
+            <button class="btn btn-outline" onclick="restartOnboardingKeepProgress()">Пройти онбординг еще раз</button>
+          </div>
           <div style="text-align:center; margin-top:14px;">
             <span style="font-size:11px; color:var(--text-secondary); cursor:pointer; user-select:none;" onclick="findEasterEgg()">тык сюда</span>
           </div>
         </div>
       </section>
 
-      <!-- TAB 3: Profile -->
-      <section id="tab-profile" class="tab-panel">
-        <div class="rank-card">
-          <span class="pill" style="background: rgba(255,255,255,0.16); color:#fff;">Твоё звание</span>
-          <div class="rank-title">🍯 Медоед</div>
-          <div style="font-size: 13px; opacity: 0.9; line-height: 1.45;">
-            Упорный и любознательный участник обучения.
-          </div>
+      <!-- TAB 3: Shelf (Полка) -->
+      <section id="tab-shelf" class="tab-panel">
+        <div class="shelf-section">
+          <h2 class="shelf-section-title">Мое обучение</h2>
+          <div class="shelf-grid" id="shelf-my-learning"></div>
         </div>
 
-        <div class="card">
-          <h3 style="margin:0 0 6px; font-size:16px;">Очки опыта</h3>
-          <div style="font-size:24px; font-weight:800; color:var(--primary);" id="profile-xp">0 XP</div>
-          <div class="faq-item" style="margin-top:10px;">
-            <button class="faq-q" onclick="toggleFaq(this)">
-              <span>На что можно потратить очки</span>
-              <span>＋</span>
-            </button>
-            <div class="faq-a">На скидки на продвинутые программы и подписку, доступ к бонусным разборам, мерч UNI и повышение звания в профиле.</div>
-          </div>
-          <div class="faq-item">
-            <button class="faq-q" onclick="toggleFaq(this)">
-              <span>Как заработать больше очков опыта</span>
-              <span>＋</span>
-            </button>
-            <div class="faq-a">Проходи уроки (+15 XP за каждый), находи пасхалки в учебных материалах (+50 XP за каждую), задавай вопросы кураторам и участвуй в практиках.</div>
-          </div>
+        <div class="shelf-section">
+          <h2 class="shelf-section-title">Лекции</h2>
+          <div class="shelf-grid" id="shelf-lectures"></div>
         </div>
 
-        <div class="card">
-          <h3 style="margin:0 0 12px; font-size:16px;">Как я получил звание</h3>
-          <div class="skill-row">
-            <div class="skill-head"><span>Совершил и исправил 20 ошибок</span><span>20 / 20</span></div>
-            <div class="progress-bar"><div class="progress-fill" style="width:100%;"></div></div>
-          </div>
-          <div class="skill-row">
-            <div class="skill-head"><span>Задал 100 вопросов кураторам</span><span>100 / 100</span></div>
-            <div class="progress-bar"><div class="progress-fill" style="width:100%;"></div></div>
-          </div>
-          <div class="skill-row" style="margin-bottom:0;">
-            <div class="skill-head"><span>Нашел 5 пасхалок в учебных материалах</span><span>5 / 5</span></div>
-            <div class="progress-bar"><div class="progress-fill" style="width:100%;"></div></div>
-          </div>
+        <div class="shelf-section">
+          <h2 class="shelf-section-title">Продвинутые курсы</h2>
+          <div class="shelf-grid" id="shelf-advanced"></div>
         </div>
 
-        <div class="card">
-          <h3 style="margin:0 0 8px; font-size:16px;">Привилегии</h3>
-          <ul class="list-check">
-            <li><span>✅</span><span>Скидки на продвинутые программы и подписку</span></li>
-            <li><span>✅</span><span>Особая иконка в сообществе</span></li>
-            <li><span>✅</span><span>Личные консультации с экспертами</span></li>
-            <li><span>✅</span><span>Крутой мерч UNI</span></li>
-            <li><span>✅</span><span>И многое другое</span></li>
-          </ul>
+        <div class="shelf-section">
+          <h2 class="shelf-section-title">Рекомендуем</h2>
+          <div class="shelf-grid" id="shelf-recommend"></div>
         </div>
 
-        <div class="card">
-          <h3 style="margin:0 0 12px; font-size:16px;">Трекер Soft skills</h3>
-          <div class="skill-row">
-            <div class="skill-head"><span>Критическое мышление</span><span>42%</span></div>
-            <div class="progress-bar"><div class="progress-fill" style="width:42%;"></div></div>
-          </div>
-          <div class="skill-row">
-            <div class="skill-head"><span>Коммуникация</span><span>35%</span></div>
-            <div class="progress-bar"><div class="progress-fill" style="width:35%;"></div></div>
-          </div>
-          <div class="skill-row" style="margin-bottom:0;">
-            <div class="skill-head"><span>Самоорганизация</span><span>58%</span></div>
-            <div class="progress-bar"><div class="progress-fill" style="width:58%;"></div></div>
-          </div>
-        </div>
-
-        <div class="card">
-          <h3 style="margin:0 0 6px; font-size:16px;">Моя подписка</h3>
-          <p class="section-sub" style="margin-bottom:10px;">Текущий тариф: <strong id="current-plan-label">FREE</strong></p>
-          <button class="btn btn-soft" onclick="openSubscriptionModal(false)">Моя подписка</button>
-        </div>
-
-        <div class="card" id="profile-account-card" style="display:none;">
-          <h3 style="margin:0 0 6px; font-size:16px;">Аккаунт</h3>
-          <p class="section-sub" id="profile-auth-status" style="margin-bottom:0;"></p>
+        <div class="shelf-section">
+          <h2 class="shelf-section-title">Мерч</h2>
+          <div class="shelf-grid" id="shelf-merch"></div>
         </div>
       </section>
 
@@ -1288,9 +1285,9 @@
         <span class="ico">👥</span>
         <span>Сообщество</span>
       </button>
-      <button class="nav-btn" data-tab="profile" onclick="switchTab('profile')">
-        <span class="ico">👤</span>
-        <span>Профиль</span>
+      <button class="nav-btn" data-tab="shelf" onclick="switchTab('shelf')">
+        <span class="ico">📚</span>
+        <span>Полка</span>
       </button>
     </nav>
   </div>
@@ -1439,6 +1436,112 @@
     </div>
   </div>
 
+  <!-- Modal: Profile (same content as before) -->
+  <div id="modal-profile" class="modal-backdrop" onclick="backdropClose(event, 'modal-profile')">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title">Профиль</h3>
+        <button class="modal-close" onclick="closeModal('modal-profile')">×</button>
+      </div>
+      <div class="modal-body" id="modal-profile-body">
+        <div class="rank-card">
+          <span class="pill" style="background: rgba(255,255,255,0.16); color:#fff;">Твоё звание</span>
+          <div class="rank-title">🍯 Медоед</div>
+          <div style="font-size: 13px; opacity: 0.9; line-height: 1.45;">
+            Упорный и любознательный участник обучения.
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin:0 0 6px; font-size:16px;">Очки опыта</h3>
+          <div style="font-size:24px; font-weight:800; color:var(--primary);" id="profile-xp">0 XP</div>
+          <div class="faq-item" style="margin-top:10px;">
+            <button class="faq-q" onclick="toggleFaq(this)">
+              <span>На что можно потратить очки</span>
+              <span>＋</span>
+            </button>
+            <div class="faq-a">На скидки на продвинутые программы и подписку, доступ к бонусным разборам, мерч UNI и повышение звания в профиле.</div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" onclick="toggleFaq(this)">
+              <span>Как заработать больше очков опыта</span>
+              <span>＋</span>
+            </button>
+            <div class="faq-a">Проходи уроки (+15 XP за каждый), находи пасхалки в учебных материалах (+50 XP за каждую), задавай вопросы кураторам и участвуй в практиках.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin:0 0 12px; font-size:16px;">Как я получил звание</h3>
+          <div class="skill-row">
+            <div class="skill-head"><span>Совершил и исправил 20 ошибок</span><span>20 / 20</span></div>
+            <div class="progress-bar"><div class="progress-fill" style="width:100%;"></div></div>
+          </div>
+          <div class="skill-row">
+            <div class="skill-head"><span>Задал 100 вопросов кураторам</span><span>100 / 100</span></div>
+            <div class="progress-bar"><div class="progress-fill" style="width:100%;"></div></div>
+          </div>
+          <div class="skill-row" style="margin-bottom:0;">
+            <div class="skill-head"><span>Нашел 5 пасхалок в учебных материалах</span><span>5 / 5</span></div>
+            <div class="progress-bar"><div class="progress-fill" style="width:100%;"></div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin:0 0 8px; font-size:16px;">Привилегии</h3>
+          <ul class="list-check">
+            <li><span>✅</span><span>Скидки на продвинутые программы и подписку</span></li>
+            <li><span>✅</span><span>Особая иконка в сообществе</span></li>
+            <li><span>✅</span><span>Личные консультации с экспертами</span></li>
+            <li><span>✅</span><span>Крутой мерч UNI</span></li>
+            <li><span>✅</span><span>И многое другое</span></li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3 style="margin:0 0 12px; font-size:16px;">Трекер Soft skills</h3>
+          <div class="skill-row">
+            <div class="skill-head"><span>Критическое мышление</span><span>42%</span></div>
+            <div class="progress-bar"><div class="progress-fill" style="width:42%;"></div></div>
+          </div>
+          <div class="skill-row">
+            <div class="skill-head"><span>Коммуникация</span><span>35%</span></div>
+            <div class="progress-bar"><div class="progress-fill" style="width:35%;"></div></div>
+          </div>
+          <div class="skill-row" style="margin-bottom:0;">
+            <div class="skill-head"><span>Самоорганизация</span><span>58%</span></div>
+            <div class="progress-bar"><div class="progress-fill" style="width:58%;"></div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin:0 0 6px; font-size:16px;">Моя подписка</h3>
+          <p class="section-sub" style="margin-bottom:10px;">Текущий тариф: <strong id="current-plan-label">FREE</strong></p>
+          <button class="btn btn-soft" onclick="closeModal('modal-profile'); openSubscriptionModal(false)">Моя подписка</button>
+        </div>
+
+        <div class="card" id="profile-account-card" style="display:none;">
+          <h3 style="margin:0 0 6px; font-size:16px;">Аккаунт</h3>
+          <p class="section-sub" id="profile-auth-status" style="margin-bottom:0;"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Shelf Category Detail -->
+  <div id="modal-shelf-detail" class="modal-backdrop" onclick="backdropClose(event, 'modal-shelf-detail')">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title" id="shelf-detail-title">Раздел</h3>
+        <button class="modal-close" onclick="closeModal('modal-shelf-detail')">×</button>
+      </div>
+      <div class="modal-body" id="shelf-detail-body"></div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeModal('modal-shelf-detail')">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal: Login / Register -->
   <div id="modal-auth" class="modal-backdrop" onclick="backdropClose(event, 'modal-auth')">
     <div class="modal-dialog">
@@ -1579,7 +1682,13 @@
       plan: 'FREE',
       xp: 0,
       foundEasterEggs: 0,
-      user: null,
+      user: { name: 'Тестовый пользователь', email: 'demo@uni.ru' },
+      learningArchive: {
+        miniCourses: [],
+        advancedCourses: [],
+        extraCourses: [],
+        wantToLearn: []
+      },
       liveShown: false
     };
 
@@ -1614,7 +1723,15 @@
           foundEasterEggs: typeof parsed.foundEasterEggs === 'number' && Number.isFinite(parsed.foundEasterEggs) ? parsed.foundEasterEggs : 0,
           user: (parsed.user && typeof parsed.user === 'object' && typeof parsed.user.email === 'string')
             ? { email: parsed.user.email, name: typeof parsed.user.name === 'string' ? parsed.user.name : parsed.user.email }
-            : null,
+            : { name: 'Тестовый пользователь', email: 'demo@uni.ru' },
+          learningArchive: (parsed.learningArchive && typeof parsed.learningArchive === 'object')
+            ? {
+                miniCourses: Array.isArray(parsed.learningArchive.miniCourses) ? parsed.learningArchive.miniCourses : [],
+                advancedCourses: Array.isArray(parsed.learningArchive.advancedCourses) ? parsed.learningArchive.advancedCourses : [],
+                extraCourses: Array.isArray(parsed.learningArchive.extraCourses) ? parsed.learningArchive.extraCourses : [],
+                wantToLearn: Array.isArray(parsed.learningArchive.wantToLearn) ? parsed.learningArchive.wantToLearn : []
+              }
+            : { miniCourses: [], advancedCourses: [], extraCourses: [], wantToLearn: [] },
           liveShown: Boolean(parsed.liveShown)
         };
       } catch (e) {
@@ -1635,22 +1752,9 @@
       const btn = document.querySelector('.nav-btn[data-tab="' + tabId + '"]');
       if (btn) btn.classList.add('active');
 
-      const loginBtn = document.getElementById('header-login-btn');
-      const statusEl = document.querySelector('.header-status');
-      if (tabId === 'profile') {
-        loginBtn.classList.add('visible');
-        if (statusEl) {
-          statusEl.innerHTML = '<span>' + escapeHtml(state.plan || 'FREE') + '</span>';
-        }
-        renderProfile();
-      } else {
-        loginBtn.classList.remove('visible');
-        if (statusEl) {
-          statusEl.innerHTML = '<span class="status-dot"></span><span>Онлайн</span>';
-        }
-      }
-
+      updateHeaderAuthButton();
       if (tabId === 'route') renderRoute();
+      if (tabId === 'shelf') renderShelf();
     }
 
     function openModal(id) {
@@ -1711,6 +1815,7 @@
       };
       saveState();
       closeModal('modal-auth');
+      updateHeaderAuthButton();
       renderProfile();
       showToast(authMode === 'login' ? 'Вы успешно вошли!' : 'Аккаунт создан!', true);
     }
@@ -1738,7 +1843,7 @@
       }
       const card = document.getElementById('profile-account-card');
       const status = document.getElementById('profile-auth-status');
-      const loginBtn = document.getElementById('header-login-btn');
+      const loginBtn = document.getElementById('header-auth-btn');
       if (state.user) {
         card.style.display = 'block';
         status.innerHTML = 'Вы вошли как <strong>' + escapeHtml(state.user.name) + '</strong> (' + escapeHtml(state.user.email) + ').';
@@ -2246,7 +2351,190 @@
     function selectPlan(planName) {
       state.plan = planName;
       saveState();
-      applyPlanAccessUI();
+  
+    const SHELF_SECTIONS = {
+      'shelf-my-learning': [
+        { key: 'miniCourses', title: 'Мини-курсы' },
+        { key: 'advancedCourses', title: 'Продвинутые курсы' },
+        { key: 'extraCourses', title: 'Дополнительное' },
+        { key: 'wantToLearn', title: 'Хочу изучить' }
+      ],
+      'shelf-lectures': [
+        { title: 'Искусство', desc: 'Короткие лекции о визуальной культуре и композиции.' },
+        { title: 'История', desc: 'Ключевые эпохи и события в доступном формате.' },
+        { title: 'Самореализация', desc: 'Практики фокуса, мышления и карьерного роста.' },
+        { title: 'А вы знали что…', desc: 'Неочевидные факты из науки, медиа и индустрии.' }
+      ],
+      'shelf-advanced': [
+        { title: 'Дизайн', desc: 'Глубокая практика интерфейсов и дизайн-систем.' },
+        { title: 'Фотография и ретушь', desc: 'Коммерческий свет, цвет и постпродакшн.' },
+        { title: 'Видео и монтаж', desc: 'Сценарии, ритм, звук и цветокоррекция.' },
+        { title: 'Продвижение', desc: 'Упаковка, воронки и привлечение клиентов.' }
+      ],
+      'shelf-recommend': [
+        { title: 'Книги', desc: 'Подборка книг по мышлению, визуалу и продукту.' },
+        { title: 'Кино', desc: 'Фильмы и документальное кино для насмотренности.' },
+        { title: 'События', desc: 'Воркшопы, конференции и встречи сообщества.' },
+        { title: 'Инструменты', desc: 'Сервисы и AI-помощники для ежедневной работы.' }
+      ],
+      'shelf-merch': [
+        { title: 'Одежда', desc: 'Худи и футболки UNI с лаконичной графикой.' },
+        { title: 'Аксессуары', desc: 'Шоперы, стикерпаки и блокноты для заметок.' },
+        { title: 'Графика', desc: 'Постеры и обои от авторов сообщества.' },
+        { title: 'Игры', desc: 'Настольные и карточные форматы для команд.' }
+      ]
+    };
+
+    function updateHeaderAuthButton() {
+      const btn = document.getElementById('header-auth-btn');
+      if (!btn) return;
+      btn.textContent = state.user ? 'Профиль' : 'Войти';
+    }
+
+    function handleHeaderAuthClick() {
+      if (state.user) {
+        renderProfile();
+        openModal('modal-profile');
+      } else {
+        openAuthModal('login');
+      }
+    }
+
+    function archiveCurrentRouteToShelf(markWantToLearn) {
+      if (!state.routeReady && (!state.extraLessons || state.extraLessons.length === 0)) return;
+      const arch = state.learningArchive || {
+        miniCourses: [],
+        advancedCourses: [],
+        extraCourses: [],
+        wantToLearn: []
+      };
+      const dir = state.direction || 'Направление';
+      const dirInfo = DIRECTIONS[dir] || DIRECTIONS['Дизайн'];
+      const total = dirInfo.lessons.length;
+      const done = (state.completedLessons || []).length;
+      const started = state.startedLessons || [];
+      const snapshot = {
+        id: dir + '_' + (state.followup || '') + '_' + Date.now(),
+        direction: dir,
+        title: dirInfo.title,
+        followup: state.followup || '',
+        goals: [...(state.goals || [])],
+        level: state.level || '',
+        time: state.time || '',
+        completedCount: done,
+        totalCount: total,
+        startedCount: started.length,
+        status: done >= total ? 'Завершено' : 'Не завершено',
+        savedAt: new Date().toLocaleDateString('ru-RU')
+      };
+      if (!arch.miniCourses.some(item => item.direction === snapshot.direction && item.followup === snapshot.followup && item.completedCount === snapshot.completedCount && item.totalCount === snapshot.totalCount)) {
+        arch.miniCourses.unshift(snapshot);
+      }
+      if (markWantToLearn && state.followup && !arch.wantToLearn.some(item => item.title === state.followup)) {
+        arch.wantToLearn.unshift({ title: state.followup, direction: dir });
+      }
+      if (state.extraLessons && state.extraLessons.length > 0) {
+        state.extraLessons.forEach(lessonTitle => {
+          if (!arch.extraCourses.some(x => x.title === lessonTitle)) {
+            arch.extraCourses.unshift({ title: lessonTitle, direction: dir });
+          }
+        });
+      }
+      state.learningArchive = arch;
+      saveState();
+    }
+
+    function restartOnboardingKeepProgress() {
+      archiveCurrentRouteToShelf(true);
+      state.routeReady = false;
+      state.goals = [];
+      state.direction = '';
+      state.followup = '';
+      state.level = '';
+      state.levelFollowup = '';
+      state.time = '';
+      saveState();
+      renderRoute();
+      renderShelf();
+      switchTab('mentor');
+      startChat();
+      showToast('Прогресс сохранён в «Мое обучение». Начинаем онбординг заново!', true);
+    }
+
+    function renderShelf() {
+      const arch = state.learningArchive || {
+        miniCourses: [],
+        advancedCourses: [],
+        extraCourses: [],
+        wantToLearn: []
+      };
+
+      const myContainer = document.getElementById('shelf-my-learning');
+      if (myContainer) {
+        myContainer.innerHTML = '';
+        SHELF_SECTIONS['shelf-my-learning'].forEach(item => {
+          const arr = arch[item.key] || [];
+          const card = document.createElement('div');
+          card.className = 'shelf-card';
+          card.onclick = () => openShelfMyLearningModal(item.key, item.title);
+          card.innerHTML =
+            '<div class="shelf-card-title">' + escapeHtml(item.title) + '</div>' +
+            '<div class="shelf-card-meta">' + arr.length + '</div>';
+          myContainer.appendChild(card);
+        });
+      }
+
+      ['shelf-lectures', 'shelf-advanced', 'shelf-recommend', 'shelf-merch'].forEach(secId => {
+        const el = document.getElementById(secId);
+        if (!el) return;
+        el.innerHTML = '';
+        SHELF_SECTIONS[secId].forEach(item => {
+          const card = document.createElement('div');
+          card.className = 'shelf-card';
+          card.onclick = () => openShelfInfoModal(item.title, item.desc);
+          card.innerHTML =
+            '<div class="shelf-card-title">' + escapeHtml(item.title) + '</div>' +
+            '<div class="shelf-card-meta">Открыть</div>';
+          el.appendChild(card);
+        });
+      });
+    }
+
+    function openShelfMyLearningModal(key, title) {
+      const arch = state.learningArchive || {};
+      const list = arch[key] || [];
+      document.getElementById('shelf-detail-title').textContent = title;
+      const body = document.getElementById('shelf-detail-body');
+      if (!list.length) {
+        body.innerHTML = '<p class="section-sub" style="margin:0;">Пока здесь пусто. Сохранённые программы появятся автоматически.</p>';
+      } else {
+        body.innerHTML = list.map(entry => {
+          if (entry.totalCount !== undefined) {
+            return '<div class="shelf-archive-item">' +
+              '<div style="font-weight:700; font-size:14px;">' + escapeHtml(entry.direction + ' — ' + entry.title) + '</div>' +
+              '<div style="font-size:12px; color:var(--text-secondary); margin-top:4px;">' +
+                escapeHtml(entry.status + ' • ' + entry.completedCount + ' / ' + entry.totalCount + ' уроков' + (entry.savedAt ? ' • ' + entry.savedAt : '')) +
+              '</div>' +
+            '</div>';
+          }
+          return '<div class="shelf-archive-item">' +
+            '<div style="font-weight:700; font-size:14px;">' + escapeHtml(entry.title) + '</div>' +
+            (entry.direction ? '<div style="font-size:12px; color:var(--text-secondary); margin-top:4px;">' + escapeHtml(entry.direction) + '</div>' : '') +
+          '</div>';
+        }).join('');
+      }
+      openModal('modal-shelf-detail');
+    }
+
+    function openShelfInfoModal(title, desc) {
+      document.getElementById('shelf-detail-title').textContent = title;
+      document.getElementById('shelf-detail-body').innerHTML = '<p class="section-sub" style="margin:0;">' + escapeHtml(desc) + '</p>';
+      openModal('modal-shelf-detail');
+    }
+
+    updateHeaderAuthButton();
+    renderShelf();
+    applyPlanAccessUI();
       closeModal('modal-subscription');
       showToast('Оформлен тариф «' + planName + '»', true);
     }
