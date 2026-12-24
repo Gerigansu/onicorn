@@ -1080,7 +1080,6 @@
         <div class="brand-logo">UNI</div>
       </div>
       <div class="header-actions">
-        <span id="mode-badge" class="mode-badge mentor" onclick="toggleChatModeManual()" title="Переключить режим AI-ментор / AI-коуч">Режим AI-ментора</span>
         <button id="header-auth-btn" class="header-login-btn visible" onclick="handleHeaderAuthClick()">Профиль</button>
       </div>
     </header>
@@ -1613,48 +1612,85 @@
       'Профи, хочу AI и рост (Повышение квалификации)': 3
     };
 
-    function resolveOnboardingDirection() {
+    function classifyAnswerDirection(text) {
+      const t = String(text || '').toLowerCase();
+      if (!t.trim()) return null;
+      if (/фото|ретуш|камер|объектив|lightroom|photoshop|съёмк|съемк|портрет|raw|светом|свет|сним/i.test(t)) {
+        return 'Фотография и ретушь';
+      }
+      if (/видео|монтаж|reel|reels|shorts|tiktok|таймлайн|fps|звук|сценари|ролик/i.test(t)) {
+        return 'Видео и монтаж';
+      }
+      if (/продвижен|продюсир|маркетинг|smm|бренд|воронк|клиент|продаж|утп|аудитор|бизнес/i.test(t)) {
+        return 'Продвижение и продюсирование';
+      }
+      if (/дизайн|figma|интерфейс|ux|ui|логотип|айдентик|типографик|макет|визуальн|оформлен/i.test(t)) {
+        return 'Дизайн';
+      }
+      return null;
+    }
+
+    function analyzeOnboardingConsistency() {
       const dirMap = {
         'Дизайн': 'Дизайн',
         'Фотография и ретушь': 'Фотография и ретушь',
         'Видео и монтаж': 'Видео и монтаж',
         'Продвижение и продюсирование': 'Продвижение и продюсирование'
       };
-
       const selected = Array.isArray(state.selectedDirections) ? state.selectedDirections : [];
-      for (const d of selected) {
-        if (dirMap[d]) return dirMap[d];
-      }
+      const chosenDirs = selected.filter(d => dirMap[d]);
 
-      if (dirMap[state.direction]) return dirMap[state.direction];
+      const signals = [];
+      const pushSignal = (val) => {
+        const cls = classifyAnswerDirection(val);
+        if (cls) signals.push(cls);
+      };
+      pushSignal(state.activity);
+      pushSignal(state.desiredResult);
+      pushSignal(state.entryInterest);
+      pushSignal(state.followup);
+      (state.goals || []).forEach(pushSignal);
 
-      const dirAnswers = state.directionAnswers || {};
-      for (const key of Object.keys(dirAnswers)) {
-        if (dirMap[key]) return dirMap[key];
-      }
+      const uniqueSignals = [...new Set(signals)];
+      const chosenDir = chosenDirs.length === 1 ? chosenDirs[0] : (dirMap[state.direction] || null);
 
-      const textBlob = [
-        state.entryInterest || '',
-        state.activity || '',
-        state.desiredResult || '',
-        state.followup || '',
-        JSON.stringify(dirAnswers)
-      ].join(' ').toLowerCase();
+      // Правило «Если/если»:
+      // 1) Если выбрано несколько направлений или «Интересно все!» -> 'Интересно все!'
+      if (state.direction === 'Интересно все!' || chosenDirs.length > 1) {
+        return { direction: 'Интересно все!', hasConflict: false, reason: 'multi' };
+      }
+      // 2) Если есть расхождения между ответами и выбранным направлением (или между самими ответами) -> конфликт -> предложить 'Интересно все!'
+      const conflictingSignals = chosenDir
+        ? uniqueSignals.filter(s => s !== chosenDir)
+        : uniqueSignals;
+      if (chosenDir && conflictingSignals.length > 0) {
+        return { direction: 'Интересно все!', hasConflict: true, chosenDir, conflictingSignals };
+      }
+      if (!chosenDir && uniqueSignals.length > 1) {
+        return { direction: 'Интересно все!', hasConflict: true, chosenDir: null, conflictingSignals: uniqueSignals };
+      }
+      // 3) Если выбрано одно направление и расхождений нет -> оставляем его
+      if (chosenDir) {
+        return { direction: chosenDir, hasConflict: false, reason: 'consistent' };
+      }
+      if (uniqueSignals.length === 1) {
+        return { direction: uniqueSignals[0], hasConflict: false, reason: 'single_signal' };
+      }
+      return { direction: 'Интересно все!', hasConflict: false, reason: 'neutral' };
+    }
 
-      if (/фото|ретуш|камер|объектив|lightroom|photoshop|съёмк|съемк|портрет|raw|светом|свет/i.test(textBlob)) {
-        return 'Фотография и ретушь';
-      }
-      if (/видео|монтаж|reel|reels|shorts|tiktok|таймлайн|fps|звук|сценари/i.test(textBlob)) {
-        return 'Видео и монтаж';
-      }
-      if (/продвижен|продюсир|маркетинг|smm|бренд|воронк|клиент|продаж|утп/i.test(textBlob)) {
-        return 'Продвижение и продюсирование';
-      }
-      if (/дизайн|figma|интерфейс|ux|ui|логотип|айдентик|типографик|макет/i.test(textBlob)) {
-        return 'Дизайн';
-      }
+    function resolveOnboardingDirection() {
+      return analyzeOnboardingConsistency().direction;
+    }
 
-      return 'Интересно все!';
+    function applyDefaultExtraForAllIn() {
+      const defaults = ['Основы целеполагания', 'Выбор ниши в креативной индустрии'];
+      state.extraLessons = Array.isArray(state.extraLessons) ? state.extraLessons : [];
+      defaults.forEach(title => {
+        if (!state.extraLessons.includes(title)) {
+          state.extraLessons.unshift(title);
+        }
+      });
     }
 
     function getProgramForOnboarding(directionKey, levelKey) {
@@ -2952,11 +2988,11 @@
       addBotMessage('Сколько времени готов уделять?');
       renderInlineSingleOptions(TIME_OPTIONS, (t) => {
         state.time = t;
-        const resolvedDir = resolveOnboardingDirection();
-        if (resolvedDir && resolvedDir !== 'Интересно все!') {
-          state.direction = resolvedDir;
-        } else if (!state.direction) {
-          state.direction = 'Интересно все!';
+        const analysis = analyzeOnboardingConsistency();
+        const resolvedDir = analysis.direction;
+        state.direction = resolvedDir;
+        if (resolvedDir === 'Интересно все!') {
+          applyDefaultExtraForAllIn();
         }
         state.routeReady = true;
         saveState();
@@ -2969,17 +3005,17 @@
           }
         }, 5000);
         setTimeout(() => {
-          const rec = getProgramForOnboarding(state.direction, state.level);
-          const p = rec.prog;
-          const modsList = p.modules.map(m => '• Модуль ' + m.num + ': ' + m.title + ' (' + m.lessons.length + ' уроков)').join('\n');
-          addBotMessage(
-            'Готово! По твоим ответам я подобрал программу:\n' +
-            '«Программа ' + p.num + '. ' + p.title + '» (' + rec.dirObj.name + ').\n' +
-            'Цель: ' + p.goal + '\n\n' +
-            'Структура программы:\n' + modsList + '\n\n' +
-            'Маршрут (' + state.time + ') зафиксирован во вкладке «Маршрут».'
-          );
-          renderInlineSingleOptions(['Открыть мой маршрут'], () => switchTab('route'));
+          if (analysis.hasConflict) {
+            addBotMessage(
+              'Поздравляю с успешным прохождением онбординга! В твоих ответах есть расхождения между разными направлениями — ты многосторонняя личность и тебе интересно всё и сразу. Предлагаю выбрать маршрут «Интересно все!». Он уже готов в разделе «Маршрут», а в «Дополнительно» добавлены мини-курсы «Основы целеполагания» и «Выбор ниши в креативной индустрии».'
+            );
+            renderInlineSingleOptions(['Открыть маршрут «Интересно все!»'], () => switchTab('route'));
+          } else {
+            addBotMessage(
+              'Поздравляю с успешным прохождением онбординга! Персональный маршрут готов — можешь открыть его во вкладке «Маршрут».'
+            );
+            renderInlineSingleOptions(['Открыть маршрут'], () => switchTab('route'));
+          }
         }, 250);
       });
     }
@@ -2996,8 +3032,9 @@
       content.style.display = 'block';
 
       const activeDirection = resolveOnboardingDirection();
-      if (activeDirection && activeDirection !== 'Интересно все!') {
-        state.direction = activeDirection;
+      state.direction = activeDirection;
+      if (activeDirection === 'Интересно все!') {
+        applyDefaultExtraForAllIn();
       }
       const dirInfo = DIRECTIONS[activeDirection] || DIRECTIONS[state.direction] || DIRECTIONS['Дизайн'];
       document.getElementById('route-direction-pill').textContent = activeDirection;
