@@ -1587,7 +1587,55 @@
       'Профи, хочу AI и рост (Повышение квалификации)': 3
     };
 
+    function resolveOnboardingDirection() {
+      const dirMap = {
+        'Дизайн': 'Дизайн',
+        'Фотография и ретушь': 'Фотография и ретушь',
+        'Видео и монтаж': 'Видео и монтаж',
+        'Продвижение и продюсирование': 'Продвижение и продюсирование'
+      };
+
+      const selected = Array.isArray(state.selectedDirections) ? state.selectedDirections : [];
+      for (const d of selected) {
+        if (dirMap[d]) return dirMap[d];
+      }
+
+      if (dirMap[state.direction]) return dirMap[state.direction];
+
+      const dirAnswers = state.directionAnswers || {};
+      for (const key of Object.keys(dirAnswers)) {
+        if (dirMap[key]) return dirMap[key];
+      }
+
+      const textBlob = [
+        state.entryInterest || '',
+        state.activity || '',
+        state.desiredResult || '',
+        state.followup || '',
+        JSON.stringify(dirAnswers)
+      ].join(' ').toLowerCase();
+
+      if (/фото|ретуш|камер|объектив|lightroom|photoshop|съёмк|съемк|портрет|raw|светом|свет/i.test(textBlob)) {
+        return 'Фотография и ретушь';
+      }
+      if (/видео|монтаж|reel|reels|shorts|tiktok|таймлайн|fps|звук|сценари/i.test(textBlob)) {
+        return 'Видео и монтаж';
+      }
+      if (/продвижен|продюсир|маркетинг|smm|бренд|воронк|клиент|продаж|утп/i.test(textBlob)) {
+        return 'Продвижение и продюсирование';
+      }
+      if (/дизайн|figma|интерфейс|ux|ui|логотип|айдентик|типографик|макет/i.test(textBlob)) {
+        return 'Дизайн';
+      }
+
+      return 'Интересно все!';
+    }
+
     function getProgramForOnboarding(directionKey, levelKey) {
+      const resolvedDir = directionKey && directionKey !== 'Интересно все!'
+        ? directionKey
+        : resolveOnboardingDirection();
+
       const dirMap = {
         'Дизайн': 'ДИЗАЙН',
         'Фотография и ретушь': 'ФОТОГРАФИЯ И РЕТУШЬ',
@@ -1595,11 +1643,19 @@
         'Продвижение и продюсирование': 'ПРОДВИЖЕНИЕ И ПРОДЮСИРОВАНИЕ В КРЕАТИВНЫХ ИНДУСТРИЯХ',
         'Интересно все!': 'ДИЗАЙН'
       };
-      const targetName = dirMap[directionKey] || 'ДИЗАЙН';
+      const targetName = dirMap[resolvedDir] || 'ДИЗАЙН';
       const dirObj = EDUCATIONAL_PROGRAMS.find(d => d.name === targetName) || EDUCATIONAL_PROGRAMS[0];
-      const pIdx = LEVEL_TO_PROG_INDEX[levelKey] !== undefined ? LEVEL_TO_PROG_INDEX[levelKey] : 0;
+
+      let pIdx = LEVEL_TO_PROG_INDEX[levelKey];
+      if (pIdx === undefined) {
+        const expText = (state.experience || '').toLowerCase();
+        if (/профи|эксперт|высокий/i.test(expText)) pIdx = 3;
+        else if (/опыт работы|уверенно|регулярно/i.test(expText)) pIdx = 2;
+        else if (/немного|пробовал|баз|шаблон/i.test(expText)) pIdx = 1;
+        else pIdx = 0;
+      }
       const prog = dirObj.programs[pIdx] || dirObj.programs[0];
-      return { dirObj, prog };
+      return { dirObj, prog, resolvedDirection: resolvedDir };
     }
 
     function findProgramsAndLessons(query) {
@@ -2703,6 +2759,12 @@
       addBotMessage('Сколько времени готов уделять?');
       renderInlineSingleOptions(TIME_OPTIONS, (t) => {
         state.time = t;
+        const resolvedDir = resolveOnboardingDirection();
+        if (resolvedDir && resolvedDir !== 'Интересно все!') {
+          state.direction = resolvedDir;
+        } else if (!state.direction) {
+          state.direction = 'Интересно все!';
+        }
         state.routeReady = true;
         saveState();
         if (liveTimer) { clearTimeout(liveTimer); liveTimer = null; }
@@ -2740,8 +2802,12 @@
       emptyWrap.style.display = 'none';
       content.style.display = 'block';
 
-      const dirInfo = DIRECTIONS[state.direction] || DIRECTIONS['Дизайн'];
-      document.getElementById('route-direction-pill').textContent = state.direction;
+      const activeDirection = resolveOnboardingDirection();
+      if (activeDirection && activeDirection !== 'Интересно все!') {
+        state.direction = activeDirection;
+      }
+      const dirInfo = DIRECTIONS[activeDirection] || DIRECTIONS[state.direction] || DIRECTIONS['Дизайн'];
+      document.getElementById('route-direction-pill').textContent = activeDirection;
       document.getElementById('route-summary-text').textContent =
         'Цели: ' + (state.goals.join(', ') || '—') +
         ' • Фокус: ' + (state.followup || 'база') +
@@ -3258,3 +3324,4 @@
   </script>
 </body>
 </html>
+
