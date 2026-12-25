@@ -1164,8 +1164,8 @@
           <div class="card">
             <div onclick="togglePersonalRouteCard()" style="cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:10px;">
               <div>
-                <div style="font-size:13px; font-weight:600; color:var(--text-secondary); margin-bottom:8px;">Ваш персональный маршрут</div>
-                <span class="pill" id="route-direction-pill">Твоё направление</span>
+                <span class="pill" style="margin-bottom:8px;">Ваш персональный маршрут</span>
+                <div id="route-direction-pill" style="font-size:24px; font-weight:800; line-height:1.2; color:var(--text);">Твоё направление</div>
               </div>
               <span id="personal-route-toggle-icon" style="font-size:20px; font-weight:700; color:var(--text-secondary);">＋</span>
             </div>
@@ -1962,6 +1962,8 @@
           routeReady: Boolean(parsed.routeReady),
           completedLessons: Array.isArray(parsed.completedLessons) ? parsed.completedLessons.filter(n => Number.isInteger(n) && n >= 0) : [],
           startedLessons: Array.isArray(parsed.startedLessons) ? parsed.startedLessons.filter(n => Number.isInteger(n) && n >= 0) : [],
+          selectedDirections: Array.isArray(parsed.selectedDirections) ? parsed.selectedDirections.filter(x => typeof x === 'string') : [],
+          directionAnswers: (parsed.directionAnswers && typeof parsed.directionAnswers === 'object' && !Array.isArray(parsed.directionAnswers)) ? parsed.directionAnswers : {},
           extraLessons: Array.isArray(parsed.extraLessons) ? parsed.extraLessons.filter(x => typeof x === 'string') : [],
           plan: ['FREE', 'Мастер', 'Все и сразу!'].includes(parsed.plan) ? parsed.plan : 'FREE',
           xp: typeof parsed.xp === 'number' && Number.isFinite(parsed.xp) ? parsed.xp : 0,
@@ -2006,11 +2008,13 @@
     }
 
     function openModal(id) {
-      document.getElementById(id).classList.add('open');
+      const el = document.getElementById(id);
+      if (el) el.classList.add('open');
     }
 
     function closeModal(id) {
-      document.getElementById(id).classList.remove('open');
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('open');
     }
 
     function backdropClose(e, id) {
@@ -2531,7 +2535,7 @@
       awaitingCustomOptionCallback = null;
 
       if (state.routeReady) {
-        addBotMessage('Маршрут по направлению «' + state.direction + '» готов. Можешь задать вопрос в чате или открыть обучение.');
+        addBotMessage('Маршрут по направлению «' + escapeHtml(state.direction) + '» готов. Можешь задать вопрос в чате или открыть обучение.');
         renderInlineSingleOptions(['Открыть маршрут'], () => switchTab('route'));
         return;
       }
@@ -2874,7 +2878,8 @@
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
 
 
@@ -3162,18 +3167,47 @@
       });
     }
 
-    function continueCourseToRoute(directionOrTitle) {
-      const secKey = normalizeSectionKey(directionOrTitle);
+    function continueCourseToRoute(directionOrTitle, archiveKey, entryIndex) {
+      const arch = state.learningArchive || {};
+      const list = (archiveKey && Array.isArray(arch[archiveKey])) ? arch[archiveKey] : [];
+      const entry = (typeof entryIndex === 'number' && entryIndex >= 0 && entryIndex < list.length) ? list[entryIndex] : null;
+
+      const secKey = normalizeSectionKey((entry && (entry.direction || entry.title)) || directionOrTitle);
+      state.direction = secKey;
+      if (entry) {
+        if (entry.followup) state.followup = entry.followup;
+        if (Array.isArray(entry.goals) && entry.goals.length) state.goals = [...entry.goals];
+        if (entry.level) state.level = entry.level;
+        if (entry.time) state.time = entry.time;
+      }
+
+      const prog = ensureSectionProgress(secKey);
+      if (entry && typeof entry.completedCount === 'number') {
+        const dirInfo = getDirectionConfigBySection(secKey);
+        const maxLen = dirInfo.lessons.length;
+        const count = Math.max(0, Math.min(entry.completedCount, maxLen));
+        if (!prog.completedLessons || prog.completedLessons.length === 0) {
+          prog.completedLessons = Array.from({ length: count }, (_, i) => i);
+        }
+      }
+
+      if (archiveKey === 'extraCourses' && entry && entry.title) {
+        state.extraLessons = Array.isArray(state.extraLessons) ? [...state.extraLessons] : [];
+        if (!state.extraLessons.includes(entry.title)) {
+          state.extraLessons.unshift(entry.title);
+        }
+      }
+
       state.activeRouteSections = Array.isArray(state.activeRouteSections) ? [...state.activeRouteSections] : [];
       if (!state.activeRouteSections.includes(secKey)) {
-        state.activeRouteSections.push(secKey);
+        state.activeRouteSections.unshift(secKey);
       }
-      ensureSectionProgress(secKey);
       expandedRouteSections[secKey] = true;
       state.routeReady = true;
       saveState();
       closeModal('modal-shelf-detail');
       switchTab('route');
+      renderRoute();
     }
 
     function openShelfMyLearningModal(key, title) {
@@ -3192,13 +3226,13 @@
               '<div style="font-size:12px; color:var(--text-secondary); margin-top:4px;">' +
                 escapeHtml(entry.status + ' • ' + entry.completedCount + ' / ' + entry.totalCount + ' уроков' + (entry.savedAt ? ' • ' + entry.savedAt : '')) +
               '</div>' +
-              '<button type="button" class="btn btn-soft" style="margin-top:8px; padding:8px 12px; font-size:13px;" data-dir="' + encodeURIComponent(targetDir) + '" onclick="continueCourseToRoute(decodeURIComponent(this.dataset.dir))">Продолжить обучение</button>' +
+              '<button type="button" class="btn btn-soft" style="margin-top:8px; padding:8px 12px; font-size:13px;" data-dir="' + encodeURIComponent(targetDir) + '" data-key="' + escapeHtml(key) + '" data-idx="' + idx + '" onclick="continueCourseToRoute(decodeURIComponent(this.dataset.dir), this.dataset.key, Number(this.dataset.idx))">Продолжить обучение</button>' +
             '</div>';
           }
           return '<div class="shelf-archive-item">' +
             '<div style="font-weight:700; font-size:14px;">' + escapeHtml(entry.title) + '</div>' +
             (entry.direction ? '<div style="font-size:12px; color:var(--text-secondary); margin-top:4px;">' + escapeHtml(entry.direction) + '</div>' : '') +
-            '<button type="button" class="btn btn-soft" style="margin-top:8px; padding:8px 12px; font-size:13px;" data-dir="' + encodeURIComponent(targetDir) + '" onclick="continueCourseToRoute(decodeURIComponent(this.dataset.dir))">Продолжить обучение</button>' +
+            '<button type="button" class="btn btn-soft" style="margin-top:8px; padding:8px 12px; font-size:13px;" data-dir="' + encodeURIComponent(targetDir) + '" data-key="' + escapeHtml(key) + '" data-idx="' + idx + '" onclick="continueCourseToRoute(decodeURIComponent(this.dataset.dir), this.dataset.key, Number(this.dataset.idx))">Продолжить обучение</button>' +
           '</div>';
         }).join('');
       }
@@ -3265,9 +3299,9 @@
     }
 
     function sendWebinarReaction(type) {
-      if (type === '🔥') { webinarReactions.fire++; document.getElementById('rx-fire').textContent = webinarReactions.fire; }
-      if (type === '❤️') { webinarReactions.heart++; document.getElementById('rx-heart').textContent = webinarReactions.heart; }
-      if (type === '👏') { webinarReactions.clap++; document.getElementById('rx-clap').textContent = webinarReactions.clap; }
+      if (type === '🔥') { webinarReactions.fire++; const el = document.getElementById('rx-fire'); if (el) el.textContent = webinarReactions.fire; }
+      if (type === '❤️') { webinarReactions.heart++; const el = document.getElementById('rx-heart'); if (el) el.textContent = webinarReactions.heart; }
+      if (type === '👏') { webinarReactions.clap++; const el = document.getElementById('rx-clap'); if (el) el.textContent = webinarReactions.clap; }
       const chat = document.getElementById('webinar-chat-messages');
       const row = document.createElement('div');
       row.style.fontSize = '12px';
