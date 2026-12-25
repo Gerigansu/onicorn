@@ -1069,6 +1069,21 @@
       margin-top: 8px;
       width: 100%;
     }
+    .shelf-action-btn {
+      appearance: none;
+      border: 1.5px solid #d9d5ff;
+      background: var(--primary-soft);
+      color: var(--primary);
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
 
   </style>
 </head>
@@ -2749,8 +2764,16 @@
           '</div>' +
           '<div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">' +
             '<span class="pill">' + doneCount + ' / ' + total + '</span>' +
+            '<button type="button" class="shelf-action-btn" title="Убрать на полку" aria-label="Убрать на полку">📥</button>' +
             '<span style="font-size:20px; font-weight:700; color:var(--text-secondary);">' + (isExpanded ? '−' : '＋') + '</span>' +
           '</div>';
+        const courseShelfBtn = header.querySelector('.shelf-action-btn');
+        if (courseShelfBtn) {
+          courseShelfBtn.onclick = (e) => {
+            e.stopPropagation();
+            moveCourseToWantToLearn(sectionKey);
+          };
+        }
 
         secCard.appendChild(header);
 
@@ -2783,7 +2806,15 @@
             item.innerHTML =
               '<div class="lesson-info">' +
                 '<div class="lesson-title">Урок ' + (idx + 1) + ': ' + escapeHtml(title) + '</div>' +
-              '</div>';
+              '</div>' +
+              '<button type="button" class="shelf-action-btn" title="Убрать на полку" aria-label="Убрать на полку">📥</button>';
+            const lessonShelfBtn = item.querySelector('.shelf-action-btn');
+            if (lessonShelfBtn) {
+              lessonShelfBtn.onclick = (e) => {
+                e.stopPropagation();
+                moveLessonToWantToLearn(sectionKey, idx, title);
+              };
+            }
 
             const vbox = document.createElement('div');
             vbox.className = 'video-box';
@@ -3091,9 +3122,7 @@
           arch[targetBucket].unshift(snapshot);
         }
 
-        if (markWantToLearn && state.followup && !arch.wantToLearn.some(item => item.title === state.followup && normalizeSectionKey(item.direction) === secKey)) {
-          arch.wantToLearn.unshift({ title: state.followup, direction: secKey });
-        }
+
 
         if (state.extraLessons && state.extraLessons.length > 0) {
           state.extraLessons.forEach(lessonTitle => {
@@ -3147,8 +3176,101 @@
       showToast('Маршрут, онбординг, дополнительное и история сброшены', true);
     }
 
+    function moveCourseToWantToLearn(sectionKey) {
+      const secKey = normalizeSectionKey(sectionKey);
+      const dirInfo = getDirectionConfigBySection(secKey);
+      const prog = (state.sectionProgress && state.sectionProgress[secKey]) || {
+        completedLessons: state.completedLessons || [],
+        startedLessons: state.startedLessons || []
+      };
+      const total = dirInfo.lessons.length;
+      const done = (prog.completedLessons || []).length;
+      const started = prog.startedLessons || [];
+      const arch = state.learningArchive || {
+        miniCourses: [],
+        advancedCourses: [],
+        extraCourses: [],
+        wantToLearn: []
+      };
+      arch.wantToLearn = Array.isArray(arch.wantToLearn) ? arch.wantToLearn : [];
+      const snapshot = {
+        id: secKey + '_course_' + Date.now(),
+        direction: secKey,
+        title: dirInfo.courseTitle,
+        followup: state.followup || '',
+        goals: [...(state.goals || [])],
+        level: state.level || '',
+        time: state.time || '',
+        completedCount: done,
+        totalCount: total,
+        startedCount: started.length,
+        status: done >= total ? 'Завершено' : 'Не завершено',
+        savedAt: new Date().toLocaleDateString('ru-RU'),
+        kind: 'course'
+      };
+      const exists = arch.wantToLearn.some(item => item.direction === secKey && item.title === dirInfo.courseTitle && item.kind === 'course');
+      if (!exists) {
+        arch.wantToLearn.unshift(snapshot);
+      }
+      state.learningArchive = arch;
+
+      state.activeRouteSections = (state.activeRouteSections || []).filter(k => normalizeSectionKey(k) !== secKey);
+      if (normalizeSectionKey(state.direction) === secKey) {
+        if (state.activeRouteSections.length > 0) {
+          state.direction = state.activeRouteSections[0];
+        } else {
+          state.direction = '';
+          state.routeReady = false;
+        }
+      }
+      saveState();
+      renderRoute();
+      renderShelf();
+      showToast('Курс убран на полку в «Хочу изучить»', true);
+    }
+
+    function moveLessonToWantToLearn(sectionKey, lessonIdx, lessonTitle) {
+      const secKey = normalizeSectionKey(sectionKey);
+      const dirInfo = getDirectionConfigBySection(secKey);
+      const prog = ensureSectionProgress(secKey);
+      const isDone = (prog.completedLessons || []).includes(lessonIdx);
+      const isStarted = (prog.startedLessons || []).includes(lessonIdx);
+      const arch = state.learningArchive || {
+        miniCourses: [],
+        advancedCourses: [],
+        extraCourses: [],
+        wantToLearn: []
+      };
+      arch.wantToLearn = Array.isArray(arch.wantToLearn) ? arch.wantToLearn : [];
+      const snapshot = {
+        id: secKey + '_lesson_' + lessonIdx + '_' + Date.now(),
+        direction: secKey,
+        title: lessonTitle,
+        courseTitle: dirInfo.courseTitle,
+        lessonIdx: lessonIdx,
+        completedCount: isDone ? 1 : 0,
+        totalCount: 1,
+        startedCount: isStarted ? 1 : 0,
+        status: isDone ? 'Завершено' : 'Не завершено',
+        savedAt: new Date().toLocaleDateString('ru-RU'),
+        kind: 'lesson'
+      };
+      const exists = arch.wantToLearn.some(item => item.kind === 'lesson' && item.direction === secKey && item.title === lessonTitle);
+      if (!exists) {
+        arch.wantToLearn.unshift(snapshot);
+      }
+      state.learningArchive = arch;
+
+      prog.completedLessons = (prog.completedLessons || []).filter(i => i !== lessonIdx);
+      prog.startedLessons = (prog.startedLessons || []).filter(i => i !== lessonIdx);
+      saveState();
+      renderRoute();
+      renderShelf();
+      showToast('Урок убран на полку в «Хочу изучить»', true);
+    }
+
     function restartOnboardingKeepProgress() {
-      archiveCurrentRouteToShelf(true);
+      archiveCurrentRouteToShelf(false);
       state.routeReady = false;
       state.goals = [];
       state.direction = '';
@@ -3230,9 +3352,15 @@
       if (entry && typeof entry.completedCount === 'number') {
         const dirInfo = getDirectionConfigBySection(secKey);
         const maxLen = dirInfo.lessons.length;
-        const count = Math.max(0, Math.min(entry.completedCount, maxLen));
-        if (!prog.completedLessons || prog.completedLessons.length === 0) {
-          prog.completedLessons = Array.from({ length: count }, (_, i) => i);
+        if (archiveKey === 'wantToLearn' && entry.kind === 'lesson' && typeof entry.lessonIdx === 'number') {
+          if (entry.completedCount > 0 && !prog.completedLessons.includes(entry.lessonIdx)) {
+            prog.completedLessons.push(entry.lessonIdx);
+          }
+        } else {
+          const count = Math.max(0, Math.min(entry.completedCount, maxLen));
+          if (!prog.completedLessons || prog.completedLessons.length === 0) {
+            prog.completedLessons = Array.from({ length: count }, (_, i) => i);
+          }
         }
       }
 
