@@ -1164,8 +1164,8 @@
           <div class="card">
             <div onclick="togglePersonalRouteCard()" style="cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:10px;">
               <div>
+                <div style="font-size:13px; font-weight:600; color:var(--text-secondary); margin-bottom:8px;">Ваш персональный маршрут</div>
                 <span class="pill" id="route-direction-pill">Твоё направление</span>
-                <h2 class="section-title" style="margin-top:10px; margin-bottom:0;">Ваш персональный маршрут</h2>
               </div>
               <span id="personal-route-toggle-icon" style="font-size:20px; font-weight:700; color:var(--text-secondary);">＋</span>
             </div>
@@ -1188,17 +1188,6 @@
             <div id="extra-lessons-list"></div>
           </div>
 
-          <div class="module-card">
-            <div class="module-header">
-              <div>
-                <div class="module-num">Модуль 2</div>
-                <h3 class="module-title">Проверка знаний</h3>
-              </div>
-              <span class="pill">Финал</span>
-            </div>
-            <p class="section-sub">Закрепи результат короткой проверкой и сохрани прогресс в аккаунте.</p>
-            <button class="btn btn-primary" onclick="openAuthModal('register')">Следующий шаг</button>
-          </div>
 
           <div class="practice-banner">
             <h3>Практикуйся в группе с живыми людьми и получай обратную связь от экспертов!</h3>
@@ -2230,7 +2219,7 @@
       list.className = 'inline-options';
       const confirmBtn = document.createElement('button');
       confirmBtn.className = 'opt-confirm-btn';
-      confirmBtn.textContent = 'Готово / Далее';
+      confirmBtn.textContent = 'Далее';
       confirmBtn.disabled = true;
 
       options.forEach(opt => {
@@ -2690,10 +2679,13 @@
       content.style.display = 'block';
 
       const primarySection = normalizeSectionKey(state.direction || activeSections[0] || 'Начало пути');
-      if (!activeSections.includes(primarySection)) {
+      if (state.routeReady) {
+        state.activeRouteSections = [primarySection];
+      } else if (!activeSections.includes(primarySection)) {
         activeSections.unshift(primarySection);
         state.activeRouteSections = activeSections;
       }
+      const sectionsToRender = state.routeReady ? [primarySection] : state.activeRouteSections;
       if (primarySection === 'Начало пути') {
         applyDefaultExtraForAllIn();
       }
@@ -2710,7 +2702,7 @@
       sectionsContainer.innerHTML = '';
 
       ROUTE_SECTIONS_ORDER.forEach((sectionKey) => {
-        if (!activeSections.includes(sectionKey)) return;
+        if (!sectionsToRender.includes(sectionKey)) return;
         const dirInfo = getDirectionConfigBySection(sectionKey);
         const prog = ensureSectionProgress(sectionKey);
         const completed = prog.completedLessons || [];
@@ -2731,8 +2723,8 @@
         header.onclick = () => toggleRouteSection(sectionKey);
         header.innerHTML =
           '<div>' +
-            '<div class="module-num">Модуль 1</div>' +
-            '<h3 class="module-title">' + escapeHtml(dirInfo.sectionTitle) + ' — ' + escapeHtml(dirInfo.courseTitle + ' — ' + dirInfo.moduleTitle) + '</h3>' +
+            '<div class="module-num">' + escapeHtml(dirInfo.sectionTitle) + '</div>' +
+            '<h3 class="module-title">Курс: <span style="font-weight:600;">' + escapeHtml(dirInfo.courseTitle) + '</span>: <span style="font-weight:400;">' + escapeHtml(dirInfo.moduleTitle) + '</span></h3>' +
           '</div>' +
           '<div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">' +
             '<span class="pill">' + doneCount + ' / ' + total + '</span>' +
@@ -2769,7 +2761,7 @@
             item.onclick = () => toggleLesson(idx, title, sectionKey);
             item.innerHTML =
               '<div class="lesson-info">' +
-                '<div class="lesson-title">' + (idx + 1) + '. ' + escapeHtml(title) + '</div>' +
+                '<div class="lesson-title">Урок ' + (idx + 1) + ': ' + escapeHtml(title) + '</div>' +
               '</div>';
 
             const vbox = document.createElement('div');
@@ -2803,6 +2795,22 @@
           });
 
           secCard.appendChild(list);
+
+          const checkBlock = document.createElement('div');
+          checkBlock.style.marginTop = '16px';
+          checkBlock.style.paddingTop = '14px';
+          checkBlock.style.borderTop = '1px solid var(--border)';
+          checkBlock.innerHTML =
+            '<div class="module-header" style="margin-bottom:6px;">' +
+              '<div>' +
+                '<div class="module-num">Модуль 2</div>' +
+                '<h4 class="module-title" style="font-size:16px;">Проверка знаний</h4>' +
+              '</div>' +
+              '<span class="pill">Финал</span>' +
+            '</div>' +
+            '<p class="section-sub" style="margin-bottom:12px;">Закрепи результат короткой проверкой и сохрани прогресс в аккаунте.</p>' +
+            '<button class="btn btn-primary" onclick="openAuthModal(\'register\')">Следующий шаг</button>';
+          secCard.appendChild(checkBlock);
         }
 
         sectionsContainer.appendChild(secCard);
@@ -3010,15 +3018,20 @@
         extraCourses: [],
         wantToLearn: []
       };
-      const dir = state.direction || 'Направление';
-      const dirInfo = DIRECTIONS[dir] || DIRECTIONS['Дизайн'];
+      const dir = state.direction || 'Начало пути';
+      const secKey = normalizeSectionKey(dir);
+      const dirInfo = getDirectionConfigBySection(secKey);
+      const prog = (state.sectionProgress && state.sectionProgress[secKey]) || {
+        completedLessons: state.completedLessons || [],
+        startedLessons: state.startedLessons || []
+      };
       const total = dirInfo.lessons.length;
-      const done = (state.completedLessons || []).length;
-      const started = state.startedLessons || [];
+      const done = (prog.completedLessons || []).length;
+      const started = prog.startedLessons || [];
       const snapshot = {
-        id: dir + '_' + (state.followup || '') + '_' + Date.now(),
-        direction: dir,
-        title: dirInfo.title,
+        id: secKey + '_' + (state.followup || '') + '_' + Date.now(),
+        direction: secKey,
+        title: dirInfo.courseTitle,
         followup: state.followup || '',
         goals: [...(state.goals || [])],
         level: state.level || '',
@@ -3029,16 +3042,17 @@
         status: done >= total ? 'Завершено' : 'Не завершено',
         savedAt: new Date().toLocaleDateString('ru-RU')
       };
-      if (!arch.miniCourses.some(item => item.direction === snapshot.direction && item.followup === snapshot.followup && item.completedCount === snapshot.completedCount && item.totalCount === snapshot.totalCount)) {
-        arch.miniCourses.unshift(snapshot);
+      const targetBucket = (state.level && /продвинут|квалификац|опыт/i.test(state.level)) ? 'advancedCourses' : 'miniCourses';
+      if (!arch[targetBucket].some(item => item.direction === snapshot.direction && item.followup === snapshot.followup && item.completedCount === snapshot.completedCount && item.totalCount === snapshot.totalCount)) {
+        arch[targetBucket].unshift(snapshot);
       }
-      if (markWantToLearn && state.followup && !arch.wantToLearn.some(item => item.title === state.followup)) {
-        arch.wantToLearn.unshift({ title: state.followup, direction: dir });
+      if (markWantToLearn && state.followup && !arch.wantToLearn.some(item => item.title === state.followup && item.direction === secKey)) {
+        arch.wantToLearn.unshift({ title: state.followup, direction: secKey });
       }
       if (state.extraLessons && state.extraLessons.length > 0) {
         state.extraLessons.forEach(lessonTitle => {
           if (!arch.extraCourses.some(x => x.title === lessonTitle)) {
-            arch.extraCourses.unshift({ title: lessonTitle, direction: dir });
+            arch.extraCourses.unshift({ title: lessonTitle, direction: secKey });
           }
         });
       }
@@ -3090,10 +3104,17 @@
       state.routeReady = false;
       state.goals = [];
       state.direction = '';
+      state.selectedDirections = [];
+      state.directionAnswers = {};
       state.followup = '';
       state.level = '';
       state.levelFollowup = '';
       state.time = '';
+      state.completedLessons = [];
+      state.startedLessons = [];
+      state.extraLessons = [];
+      state.activeRouteSections = [];
+      state.sectionProgress = {};
       saveState();
       renderRoute();
       renderShelf();
