@@ -1164,11 +1164,11 @@
           <div class="card">
             <div onclick="togglePersonalRouteCard()" style="cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:10px;">
               <div>
-                <span class="pill" style="margin-bottom:8px;">Ваш персональный маршрут</span>
-                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                  <div id="route-direction-pill" style="font-size:24px; font-weight:800; line-height:1.2; color:var(--text);">Твоё направление</div>
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+                  <span class="pill">Ваш персональный маршрут</span>
                   <span id="route-extra-count-pill" class="pill" style="display:none;"></span>
                 </div>
+                <div id="route-direction-pill" style="font-size:24px; font-weight:800; line-height:1.2; color:var(--text);">Твоё направление</div>
               </div>
               <span id="personal-route-toggle-icon" style="font-size:20px; font-weight:700; color:var(--text-secondary);">＋</span>
             </div>
@@ -3033,51 +3033,77 @@
     }
 
     function archiveCurrentRouteToShelf(markWantToLearn) {
-      if (!state.routeReady && (!state.extraLessons || state.extraLessons.length === 0)) return;
+      const activeSections = Array.isArray(state.activeRouteSections) ? state.activeRouteSections : [];
+      if (!state.routeReady && activeSections.length === 0 && (!state.extraLessons || state.extraLessons.length === 0)) return;
       const arch = state.learningArchive || {
         miniCourses: [],
         advancedCourses: [],
         extraCourses: [],
         wantToLearn: []
       };
-      const dir = state.direction || 'Начало пути';
-      const secKey = normalizeSectionKey(dir);
-      const dirInfo = getDirectionConfigBySection(secKey);
-      const prog = (state.sectionProgress && state.sectionProgress[secKey]) || {
-        completedLessons: state.completedLessons || [],
-        startedLessons: state.startedLessons || []
-      };
-      const total = dirInfo.lessons.length;
-      const done = (prog.completedLessons || []).length;
-      const started = prog.startedLessons || [];
-      const snapshot = {
-        id: secKey + '_' + (state.followup || '') + '_' + Date.now(),
-        direction: secKey,
-        title: dirInfo.courseTitle,
-        followup: state.followup || '',
-        goals: [...(state.goals || [])],
-        level: state.level || '',
-        time: state.time || '',
-        completedCount: done,
-        totalCount: total,
-        startedCount: started.length,
-        status: done >= total ? 'Завершено' : 'Не завершено',
-        savedAt: new Date().toLocaleDateString('ru-RU')
-      };
+      const sectionsToArchive = [];
+      if (state.routeReady && state.direction) {
+        const primaryKey = normalizeSectionKey(state.direction);
+        if (primaryKey && !sectionsToArchive.includes(primaryKey)) sectionsToArchive.push(primaryKey);
+      }
+      activeSections.forEach((k) => {
+        const nk = normalizeSectionKey(k);
+        if (nk && !sectionsToArchive.includes(nk)) sectionsToArchive.push(nk);
+      });
+      if (sectionsToArchive.length === 0) {
+        sectionsToArchive.push(normalizeSectionKey(state.direction || 'Начало пути'));
+      }
+
       const targetBucket = (state.level && /продвинут|квалификац|опыт/i.test(state.level)) ? 'advancedCourses' : 'miniCourses';
-      if (!arch[targetBucket].some(item => item.direction === snapshot.direction && item.followup === snapshot.followup && item.completedCount === snapshot.completedCount && item.totalCount === snapshot.totalCount)) {
-        arch[targetBucket].unshift(snapshot);
-      }
-      if (markWantToLearn && state.followup && !arch.wantToLearn.some(item => item.title === state.followup && item.direction === secKey)) {
-        arch.wantToLearn.unshift({ title: state.followup, direction: secKey });
-      }
-      if (state.extraLessons && state.extraLessons.length > 0) {
-        state.extraLessons.forEach(lessonTitle => {
-          if (!arch.extraCourses.some(x => x.title === lessonTitle)) {
-            arch.extraCourses.unshift({ title: lessonTitle, direction: secKey });
-          }
-        });
-      }
+      const otherBucket = targetBucket === 'advancedCourses' ? 'miniCourses' : 'advancedCourses';
+
+      sectionsToArchive.forEach((secKey) => {
+        const dirInfo = getDirectionConfigBySection(secKey);
+        const prog = (state.sectionProgress && state.sectionProgress[secKey]) || {
+          completedLessons: state.completedLessons || [],
+          startedLessons: state.startedLessons || []
+        };
+        const total = dirInfo.lessons.length;
+        const done = (prog.completedLessons || []).length;
+        const started = prog.startedLessons || [];
+        const snapshot = {
+          id: secKey + '_' + (state.followup || '') + '_' + Date.now(),
+          direction: secKey,
+          title: dirInfo.courseTitle,
+          followup: state.followup || '',
+          goals: [...(state.goals || [])],
+          level: state.level || '',
+          time: state.time || '',
+          completedCount: done,
+          totalCount: total,
+          startedCount: started.length,
+          status: done >= total ? 'Завершено' : 'Не завершено',
+          savedAt: new Date().toLocaleDateString('ru-RU')
+        };
+
+        const alreadyInTarget = arch[targetBucket].some(item =>
+          normalizeSectionKey(item.direction || item.title) === secKey && item.title === snapshot.title
+        );
+        const alreadyInOther = arch[otherBucket].some(item =>
+          normalizeSectionKey(item.direction || item.title) === secKey && item.title === snapshot.title
+        );
+        if (!alreadyInTarget && !alreadyInOther) {
+          arch[targetBucket].unshift(snapshot);
+        }
+
+        if (markWantToLearn && state.followup && !arch.wantToLearn.some(item => item.title === state.followup && normalizeSectionKey(item.direction) === secKey)) {
+          arch.wantToLearn.unshift({ title: state.followup, direction: secKey });
+        }
+
+        if (state.extraLessons && state.extraLessons.length > 0) {
+          state.extraLessons.forEach(lessonTitle => {
+            if (!arch.extraCourses.some(x => x.title === lessonTitle)) {
+              arch.extraCourses.unshift({ title: lessonTitle, direction: secKey });
+            }
+          });
+        }
+      });
+
       state.learningArchive = arch;
       saveState();
     }
