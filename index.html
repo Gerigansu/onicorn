@@ -1175,25 +1175,7 @@
             </div>
           </div>
 
-          <div class="module-card">
-            <div class="module-header">
-              <div>
-                <div class="module-num">Модуль 1</div>
-                <h3 class="module-title" id="module2-title">Основы направления</h3>
-              </div>
-              <span class="pill" id="module2-counter">0 / 4</span>
-            </div>
-            <div class="progress-wrap">
-              <div class="progress-label">
-                <span>Прогресс мини-курса</span>
-                <span id="module2-pct">0%</span>
-              </div>
-              <div class="progress-bar">
-                <div id="module2-fill" class="progress-fill"></div>
-              </div>
-            </div>
-            <div id="lessons-list"></div>
-          </div>
+          <div id="route-sections-container"></div>
 
           <div id="extra-module-card" class="module-card" style="display:none;">
             <div class="module-header">
@@ -1955,6 +1937,8 @@
       xp: 0,
       foundEasterEggs: 0,
       user: { name: 'Тестовый пользователь', email: 'demo@uni.ru' },
+      activeRouteSections: [],
+      sectionProgress: {},
       learningArchive: {
         miniCourses: [],
         advancedCourses: [],
@@ -1996,6 +1980,8 @@
           user: (parsed.user && typeof parsed.user === 'object' && typeof parsed.user.email === 'string')
             ? { email: parsed.user.email, name: typeof parsed.user.name === 'string' ? parsed.user.name : parsed.user.email }
             : { name: 'Тестовый пользователь', email: 'demo@uni.ru' },
+          activeRouteSections: Array.isArray(parsed.activeRouteSections) ? parsed.activeRouteSections.filter(x => typeof x === 'string') : [],
+          sectionProgress: (parsed.sectionProgress && typeof parsed.sectionProgress === 'object' && !Array.isArray(parsed.sectionProgress)) ? parsed.sectionProgress : {},
           learningArchive: (parsed.learningArchive && typeof parsed.learningArchive === 'object')
             ? {
                 miniCourses: Array.isArray(parsed.learningArchive.miniCourses) ? parsed.learningArchive.miniCourses : [],
@@ -2651,10 +2637,51 @@
       });
     }
 
+    const ROUTE_SECTIONS_ORDER = [
+      'Дизайн',
+      'Фотография и ретушь',
+      'Видео и монтаж',
+      'Продвижение и продюсирование',
+      'Начало пути'
+    ];
+
+    const expandedRouteSections = {};
+
+    function normalizeSectionKey(dirOrSection) {
+      if (dirOrSection === 'Еще не решил(а)' || dirOrSection === 'Интересно все!' || dirOrSection === 'Начало пути') {
+        return 'Начало пути';
+      }
+      if (DIRECTIONS[dirOrSection]) return DIRECTIONS[dirOrSection].sectionTitle;
+      return dirOrSection || 'Начало пути';
+    }
+
+    function getDirectionConfigBySection(sectionKey) {
+      if (sectionKey === 'Начало пути') return DIRECTIONS['Еще не решил(а)'];
+      return DIRECTIONS[sectionKey] || DIRECTIONS['Еще не решил(а)'];
+    }
+
+    function ensureSectionProgress(sectionKey) {
+      state.sectionProgress = state.sectionProgress || {};
+      if (!state.sectionProgress[sectionKey]) {
+        state.sectionProgress[sectionKey] = {
+          completedLessons: [...(state.completedLessons || [])],
+          startedLessons: [...(state.startedLessons || [])]
+        };
+      }
+      return state.sectionProgress[sectionKey];
+    }
+
+    function toggleRouteSection(sectionKey) {
+      expandedRouteSections[sectionKey] = !expandedRouteSections[sectionKey];
+      renderRoute();
+    }
+
     function renderRoute() {
       const emptyWrap = document.getElementById('route-empty-wrap');
       const content = document.getElementById('route-content');
-      if (!state.routeReady) {
+      const activeSections = Array.isArray(state.activeRouteSections) ? [...state.activeRouteSections] : [];
+
+      if (!state.routeReady && activeSections.length === 0) {
         emptyWrap.style.display = 'block';
         content.style.display = 'none';
         return;
@@ -2662,87 +2689,124 @@
       emptyWrap.style.display = 'none';
       content.style.display = 'block';
 
-      const activeDirection = state.direction || 'Еще не решил(а)';
-      if (activeDirection === 'Еще не решил(а)') {
+      const primarySection = normalizeSectionKey(state.direction || activeSections[0] || 'Начало пути');
+      if (!activeSections.includes(primarySection)) {
+        activeSections.unshift(primarySection);
+        state.activeRouteSections = activeSections;
+      }
+      if (primarySection === 'Начало пути') {
         applyDefaultExtraForAllIn();
       }
-      const dirInfo = DIRECTIONS[activeDirection] || DIRECTIONS['Еще не решил(а)'];
-      document.getElementById('route-direction-pill').textContent = dirInfo.sectionTitle;
+
+      const primaryInfo = getDirectionConfigBySection(primarySection);
+      document.getElementById('route-direction-pill').textContent = primaryInfo.sectionTitle;
       document.getElementById('route-summary-text').textContent =
         'Цели: ' + (state.goals.join(', ') || '—') +
         ' • Интересы: ' + (state.followup || '—') +
-        ' • Уровень: ' + state.level +
-        ' • Темп: ' + state.time + '.';
-      document.getElementById('module2-title').textContent = dirInfo.courseTitle + ' — ' + dirInfo.moduleTitle;
+        ' • Уровень: ' + (state.level || '—') +
+        ' • Темп: ' + (state.time || '—') + '.';
 
-      state.startedLessons = state.startedLessons || [];
-      const list = document.getElementById('lessons-list');
-      list.innerHTML = '';
-      dirInfo.lessons.forEach((title, idx) => {
-        const done = state.completedLessons.includes(idx);
-        const started = state.startedLessons.includes(idx);
-        const statusText = done ? 'Урок пройден' : (started ? 'Начат просмотр' : 'Еще не пройдено');
+      const sectionsContainer = document.getElementById('route-sections-container');
+      sectionsContainer.innerHTML = '';
 
-        const wrapper = document.createElement('div');
-        wrapper.className = 'lesson-card';
+      ROUTE_SECTIONS_ORDER.forEach((sectionKey) => {
+        if (!activeSections.includes(sectionKey)) return;
+        const dirInfo = getDirectionConfigBySection(sectionKey);
+        const prog = ensureSectionProgress(sectionKey);
+        const completed = prog.completedLessons || [];
+        const started = prog.startedLessons || [];
+        const isExpanded = Boolean(expandedRouteSections[sectionKey]);
 
-        const item = document.createElement('div');
-        item.className = 'lesson-item' + (done ? ' done' : '');
-        item.style.marginBottom = '8px';
-        item.onclick = () => toggleLesson(idx, title);
-        item.innerHTML =
-          '<div class="lesson-info">' +
-            '<div class="lesson-title">' + (idx + 1) + '. ' + escapeHtml(title) + '</div>' +
+        const doneCount = completed.length;
+        const total = dirInfo.lessons.length;
+        const pct = Math.round((doneCount / total) * 100);
+
+        const secCard = document.createElement('div');
+        secCard.className = 'module-card';
+
+        const header = document.createElement('div');
+        header.className = 'module-header';
+        header.style.cursor = 'pointer';
+        header.style.marginBottom = isExpanded ? '10px' : '0';
+        header.onclick = () => toggleRouteSection(sectionKey);
+        header.innerHTML =
+          '<div>' +
+            '<div class="module-num">Модуль 1</div>' +
+            '<h3 class="module-title">' + escapeHtml(dirInfo.sectionTitle) + ' — ' + escapeHtml(dirInfo.courseTitle + ' — ' + dirInfo.moduleTitle) + '</h3>' +
+          '</div>' +
+          '<div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">' +
+            '<span class="pill">' + doneCount + ' / ' + total + '</span>' +
+            '<span style="font-size:20px; font-weight:700; color:var(--text-secondary);">' + (isExpanded ? '−' : '＋') + '</span>' +
           '</div>';
 
-        const vbox = document.createElement('div');
-        vbox.className = 'video-box';
-        vbox.style.margin = '6px 0 0';
-        vbox.innerHTML =
-          '<div class="video-play-btn">▶</div>' +
-          '<div class="video-caption">' + escapeHtml(title) + '</div>';
-        vbox.onclick = (e) => {
-          e.stopPropagation();
-          if (!state.startedLessons.includes(idx)) {
-            state.startedLessons.push(idx);
-            saveState();
-            renderRoute();
-            return;
-          }
-          playVideoWithLoader(vbox, title);
-        };
+        secCard.appendChild(header);
 
-        const statusLine = document.createElement('div');
-        statusLine.style.fontSize = '12px';
-        statusLine.style.fontWeight = '700';
-        statusLine.style.color = done ? '#00896e' : (started ? 'var(--primary)' : 'var(--text-secondary)');
-        statusLine.style.marginTop = '6px';
-        statusLine.textContent = statusText;
+        if (isExpanded) {
+          const progressWrap = document.createElement('div');
+          progressWrap.className = 'progress-wrap';
+          progressWrap.innerHTML =
+            '<div class="progress-label">' +
+              '<span>Прогресс мини-курса</span>' +
+              '<span>' + pct + '%</span>' +
+            '</div>' +
+            '<div class="progress-bar">' +
+              '<div class="progress-fill" style="width:' + pct + '%;"></div>' +
+            '</div>';
+          secCard.appendChild(progressWrap);
 
-        const coachBtn = document.createElement('button');
-        coachBtn.type = 'button';
-        coachBtn.className = 'btn btn-soft coach-context-btn';
-        coachBtn.style.padding = '9px 12px';
-        coachBtn.style.fontSize = '13px';
-        coachBtn.textContent = 'Позвать AI-коуча по уроку';
-        coachBtn.onclick = (e) => {
-          e.stopPropagation();
-          activateCoachFromRoute(title, idx + 1);
-        };
+          const list = document.createElement('div');
+          dirInfo.lessons.forEach((title, idx) => {
+            const done = completed.includes(idx);
+            const isStarted = started.includes(idx);
+            const statusText = done ? 'Урок пройден' : (isStarted ? 'Начат просмотр' : 'Еще не пройдено');
 
-        wrapper.appendChild(item);
-        wrapper.appendChild(vbox);
-        wrapper.appendChild(statusLine);
-        wrapper.appendChild(coachBtn);
-        list.appendChild(wrapper);
+            const wrapper = document.createElement('div');
+            wrapper.className = 'lesson-card';
+
+            const item = document.createElement('div');
+            item.className = 'lesson-item' + (done ? ' done' : '');
+            item.style.marginBottom = '8px';
+            item.onclick = () => toggleLesson(idx, title, sectionKey);
+            item.innerHTML =
+              '<div class="lesson-info">' +
+                '<div class="lesson-title">' + (idx + 1) + '. ' + escapeHtml(title) + '</div>' +
+              '</div>';
+
+            const vbox = document.createElement('div');
+            vbox.className = 'video-box';
+            vbox.style.margin = '6px 0 0';
+            vbox.innerHTML =
+              '<div class="video-play-btn">▶</div>' +
+              '<div class="video-caption">' + escapeHtml(title) + '</div>';
+            vbox.onclick = (e) => {
+              e.stopPropagation();
+              if (!prog.startedLessons.includes(idx)) {
+                prog.startedLessons.push(idx);
+                saveState();
+                renderRoute();
+                return;
+              }
+              playVideoWithLoader(vbox, title);
+            };
+
+            const statusLine = document.createElement('div');
+            statusLine.style.fontSize = '12px';
+            statusLine.style.fontWeight = '700';
+            statusLine.style.color = done ? '#00896e' : (isStarted ? 'var(--primary)' : 'var(--text-secondary)');
+            statusLine.style.marginTop = '6px';
+            statusLine.textContent = statusText;
+
+            wrapper.appendChild(item);
+            wrapper.appendChild(vbox);
+            wrapper.appendChild(statusLine);
+            list.appendChild(wrapper);
+          });
+
+          secCard.appendChild(list);
+        }
+
+        sectionsContainer.appendChild(secCard);
       });
-
-      const doneCount = state.completedLessons.length;
-      const total = dirInfo.lessons.length;
-      const pct = Math.round((doneCount / total) * 100);
-      document.getElementById('module2-counter').textContent = doneCount + ' / ' + total;
-      document.getElementById('module2-pct').textContent = pct + '%';
-      document.getElementById('module2-fill').style.width = pct + '%';
 
       const extraCard = document.getElementById('extra-module-card');
       const extraList = document.getElementById('extra-lessons-list');
@@ -2772,16 +2836,19 @@
       }
     }
 
-    function toggleLesson(idx, title) {
-      if (state.completedLessons.includes(idx)) {
-        state.completedLessons = state.completedLessons.filter(x => x !== idx);
+    function toggleLesson(idx, title, sectionKey) {
+      const secKey = normalizeSectionKey(sectionKey || state.direction || 'Начало пути');
+      const prog = ensureSectionProgress(secKey);
+      if (prog.completedLessons.includes(idx)) {
+        prog.completedLessons = prog.completedLessons.filter(x => x !== idx);
       } else {
-        state.completedLessons.push(idx);
+        prog.completedLessons.push(idx);
         showToast(randomViewers() + ' человек смотрят «' + title + '» вместе с тобой');
         setTimeout(() => {
           showToast(randomPraise() + ' (+15 XP)', true);
         }, 700);
       }
+      state.completedLessons = [...prog.completedLessons];
       state.xp = calculateXp();
       saveState();
       renderRoute();
@@ -2997,6 +3064,8 @@
       state.completedLessons = [];
       state.startedLessons = [];
       state.extraLessons = [];
+      state.activeRouteSections = [];
+      state.sectionProgress = {};
       state.xp = 0;
       state.foundEasterEggs = 0;
       state.learningArchive = {
@@ -3072,6 +3141,20 @@
       });
     }
 
+    function continueCourseToRoute(directionOrTitle) {
+      const secKey = normalizeSectionKey(directionOrTitle);
+      state.activeRouteSections = Array.isArray(state.activeRouteSections) ? [...state.activeRouteSections] : [];
+      if (!state.activeRouteSections.includes(secKey)) {
+        state.activeRouteSections.push(secKey);
+      }
+      ensureSectionProgress(secKey);
+      expandedRouteSections[secKey] = true;
+      state.routeReady = true;
+      saveState();
+      closeModal('modal-shelf-detail');
+      switchTab('route');
+    }
+
     function openShelfMyLearningModal(key, title) {
       const arch = state.learningArchive || {};
       const list = arch[key] || [];
@@ -3080,18 +3163,21 @@
       if (!list.length) {
         body.innerHTML = '<p class="section-sub" style="margin:0;">Пока здесь пусто. Сохранённые программы появятся автоматически.</p>';
       } else {
-        body.innerHTML = list.map(entry => {
+        body.innerHTML = list.map((entry, idx) => {
+          const targetDir = entry.direction || entry.title || 'Начало пути';
           if (entry.totalCount !== undefined) {
             return '<div class="shelf-archive-item">' +
               '<div style="font-weight:700; font-size:14px;">' + escapeHtml(entry.direction + ' — ' + entry.title) + '</div>' +
               '<div style="font-size:12px; color:var(--text-secondary); margin-top:4px;">' +
                 escapeHtml(entry.status + ' • ' + entry.completedCount + ' / ' + entry.totalCount + ' уроков' + (entry.savedAt ? ' • ' + entry.savedAt : '')) +
               '</div>' +
+              '<button type="button" class="btn btn-soft" style="margin-top:8px; padding:8px 12px; font-size:13px;" onclick="continueCourseToRoute('' + escapeHtml(targetDir) + '')">Продолжить обучение</button>' +
             '</div>';
           }
           return '<div class="shelf-archive-item">' +
             '<div style="font-weight:700; font-size:14px;">' + escapeHtml(entry.title) + '</div>' +
             (entry.direction ? '<div style="font-size:12px; color:var(--text-secondary); margin-top:4px;">' + escapeHtml(entry.direction) + '</div>' : '') +
+            '<button type="button" class="btn btn-soft" style="margin-top:8px; padding:8px 12px; font-size:13px;" onclick="continueCourseToRoute('' + escapeHtml(targetDir) + '')">Продолжить обучение</button>' +
           '</div>';
         }).join('');
       }
