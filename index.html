@@ -1165,7 +1165,10 @@
             <div onclick="togglePersonalRouteCard()" style="cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:10px;">
               <div>
                 <span class="pill" style="margin-bottom:8px;">Ваш персональный маршрут</span>
-                <div id="route-direction-pill" style="font-size:24px; font-weight:800; line-height:1.2; color:var(--text);">Твоё направление</div>
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <div id="route-direction-pill" style="font-size:24px; font-weight:800; line-height:1.2; color:var(--text);">Твоё направление</div>
+                  <span id="route-extra-count-pill" class="pill" style="display:none;"></span>
+                </div>
               </div>
               <span id="personal-route-toggle-icon" style="font-size:20px; font-weight:700; color:var(--text-secondary);">＋</span>
             </div>
@@ -2683,13 +2686,28 @@
       content.style.display = 'block';
 
       const primarySection = normalizeSectionKey(state.direction || activeSections[0] || 'Начало пути');
-      if (state.routeReady) {
-        state.activeRouteSections = [primarySection];
-      } else if (!activeSections.includes(primarySection)) {
-        activeSections.unshift(primarySection);
-        state.activeRouteSections = activeSections;
+      const orderedSections = [];
+      if (state.routeReady && primarySection) {
+        orderedSections.push(primarySection);
       }
-      const sectionsToRender = state.routeReady ? [primarySection] : state.activeRouteSections;
+      activeSections.forEach((k) => {
+        const nk = normalizeSectionKey(k);
+        if (nk && !orderedSections.includes(nk)) orderedSections.push(nk);
+      });
+      state.activeRouteSections = orderedSections;
+      const sectionsToRender = orderedSections;
+
+      const extraCount = Math.max(0, sectionsToRender.length - 1);
+      const extraPill = document.getElementById('route-extra-count-pill');
+      if (extraPill) {
+        if (extraCount > 0) {
+          extraPill.textContent = `+${extraCount}`;
+          extraPill.style.display = 'inline-flex';
+        } else {
+          extraPill.textContent = '';
+          extraPill.style.display = 'none';
+        }
+      }
       if (primarySection === 'Начало пути') {
         applyDefaultExtraForAllIn();
       }
@@ -2705,8 +2723,7 @@
       const sectionsContainer = document.getElementById('route-sections-container');
       sectionsContainer.innerHTML = '';
 
-      ROUTE_SECTIONS_ORDER.forEach((sectionKey) => {
-        if (!sectionsToRender.includes(sectionKey)) return;
+      sectionsToRender.forEach((sectionKey) => {
         const dirInfo = getDirectionConfigBySection(sectionKey);
         const prog = ensureSectionProgress(sectionKey);
         const completed = prog.completedLessons || [];
@@ -3173,12 +3190,14 @@
       const entry = (typeof entryIndex === 'number' && entryIndex >= 0 && entryIndex < list.length) ? list[entryIndex] : null;
 
       const secKey = normalizeSectionKey((entry && (entry.direction || entry.title)) || directionOrTitle);
-      state.direction = secKey;
-      if (entry) {
-        if (entry.followup) state.followup = entry.followup;
-        if (Array.isArray(entry.goals) && entry.goals.length) state.goals = [...entry.goals];
-        if (entry.level) state.level = entry.level;
-        if (entry.time) state.time = entry.time;
+      if (!state.direction) {
+        state.direction = secKey;
+      }
+      if (entry && !state.routeReady) {
+        if (entry.followup && !state.followup) state.followup = entry.followup;
+        if (Array.isArray(entry.goals) && entry.goals.length && (!state.goals || !state.goals.length)) state.goals = [...entry.goals];
+        if (entry.level && !state.level) state.level = entry.level;
+        if (entry.time && !state.time) state.time = entry.time;
       }
 
       const prog = ensureSectionProgress(secKey);
@@ -3198,10 +3217,20 @@
         }
       }
 
-      state.activeRouteSections = Array.isArray(state.activeRouteSections) ? [...state.activeRouteSections] : [];
-      if (!state.activeRouteSections.includes(secKey)) {
-        state.activeRouteSections.unshift(secKey);
+      const baseSections = Array.isArray(state.activeRouteSections) ? [...state.activeRouteSections] : [];
+      const primarySec = normalizeSectionKey(state.direction || baseSections[0] || secKey);
+      const ordered = [];
+      if (state.routeReady && primarySec && !ordered.includes(primarySec)) {
+        ordered.push(primarySec);
       }
+      baseSections.forEach((k) => {
+        const nk = normalizeSectionKey(k);
+        if (nk && !ordered.includes(nk)) ordered.push(nk);
+      });
+      if (secKey && !ordered.includes(secKey)) {
+        ordered.push(secKey);
+      }
+      state.activeRouteSections = ordered;
       expandedRouteSections[secKey] = true;
       state.routeReady = true;
       saveState();
