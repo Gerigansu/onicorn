@@ -1952,6 +1952,7 @@
         extraCourses: [],
         wantToLearn: []
       },
+      profileProgressRegistry: {},
       liveShown: false
     };
 
@@ -1999,6 +2000,9 @@
                 wantToLearn: Array.isArray(parsed.learningArchive.wantToLearn) ? parsed.learningArchive.wantToLearn : []
               }
             : { miniCourses: [], advancedCourses: [], extraCourses: [], wantToLearn: [] },
+          profileProgressRegistry: (parsed.profileProgressRegistry && typeof parsed.profileProgressRegistry === 'object' && !Array.isArray(parsed.profileProgressRegistry))
+            ? parsed.profileProgressRegistry
+            : {},
           liveShown: Boolean(parsed.liveShown)
         };
       } catch (e) {
@@ -2671,15 +2675,48 @@
       return DIRECTIONS[sectionKey] || DIRECTIONS['Еще не решил(а)'];
     }
 
+    function getProfileRegistryKey() {
+      const email = (state.user && state.user.email) ? String(state.user.email).trim().toLowerCase() : 'guest';
+      return email || 'guest';
+    }
+
+    function saveSectionProgressToProfile(sectionKey, prog) {
+      const secKey = normalizeSectionKey(sectionKey);
+      const dirInfo = getDirectionConfigBySection(secKey);
+      const profileKey = getProfileRegistryKey();
+      state.profileProgressRegistry = state.profileProgressRegistry || {};
+      state.profileProgressRegistry[profileKey] = state.profileProgressRegistry[profileKey] || {};
+      const programId = secKey + '::' + dirInfo.courseTitle;
+      state.profileProgressRegistry[profileKey][programId] = {
+        sectionKey: secKey,
+        courseTitle: dirInfo.courseTitle,
+        completedLessons: [...(prog.completedLessons || [])],
+        startedLessons: [...(prog.startedLessons || [])],
+        updatedAt: Date.now()
+      };
+    }
+
     function ensureSectionProgress(sectionKey) {
+      const secKey = normalizeSectionKey(sectionKey);
       state.sectionProgress = state.sectionProgress || {};
-      if (!state.sectionProgress[sectionKey]) {
-        state.sectionProgress[sectionKey] = {
-          completedLessons: [...(state.completedLessons || [])],
-          startedLessons: [...(state.startedLessons || [])]
-        };
+      if (!state.sectionProgress[secKey]) {
+        const dirInfo = getDirectionConfigBySection(secKey);
+        const profileKey = getProfileRegistryKey();
+        const programId = secKey + '::' + dirInfo.courseTitle;
+        const saved = state.profileProgressRegistry && state.profileProgressRegistry[profileKey] && state.profileProgressRegistry[profileKey][programId];
+        if (saved) {
+          state.sectionProgress[secKey] = {
+            completedLessons: [...(saved.completedLessons || [])],
+            startedLessons: [...(saved.startedLessons || [])]
+          };
+        } else {
+          state.sectionProgress[secKey] = {
+            completedLessons: [...(state.completedLessons || [])],
+            startedLessons: [...(state.startedLessons || [])]
+          };
+        }
       }
-      return state.sectionProgress[sectionKey];
+      return state.sectionProgress[secKey];
     }
 
     function toggleRouteSection(sectionKey) {
@@ -2764,7 +2801,7 @@
           '</div>' +
           '<div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">' +
             '<span class="pill">' + doneCount + ' / ' + total + '</span>' +
-            '<button type="button" class="shelf-action-btn" title="Убрать на полку" aria-label="Убрать на полку">📥</button>' +
+            '<button type="button" class="shelf-action-btn" title="Убрать на полку" aria-label="Убрать на полку"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg></button>' +
             '<span style="font-size:20px; font-weight:700; color:var(--text-secondary);">' + (isExpanded ? '−' : '＋') + '</span>' +
           '</div>';
         const courseShelfBtn = header.querySelector('.shelf-action-btn');
@@ -2807,7 +2844,7 @@
               '<div class="lesson-info">' +
                 '<div class="lesson-title">Урок ' + (idx + 1) + ': ' + escapeHtml(title) + '</div>' +
               '</div>' +
-              '<button type="button" class="shelf-action-btn" title="Убрать на полку" aria-label="Убрать на полку">📥</button>';
+              '<button type="button" class="shelf-action-btn" title="Убрать на полку" aria-label="Убрать на полку"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg></button>';
             const lessonShelfBtn = item.querySelector('.shelf-action-btn');
             if (lessonShelfBtn) {
               lessonShelfBtn.onclick = (e) => {
@@ -2909,6 +2946,7 @@
         }, 700);
       }
       state.completedLessons = [...prog.completedLessons];
+      saveSectionProgressToProfile(secKey, prog);
       state.xp = calculateXp();
       saveState();
       renderRoute();
@@ -3393,6 +3431,24 @@
       renderRoute();
     }
 
+    function removeFromShelf(archiveKey, entryIndex, modalTitle) {
+      const arch = state.learningArchive || {};
+      const list = Array.isArray(arch[archiveKey]) ? arch[archiveKey] : [];
+      if (entryIndex < 0 || entryIndex >= list.length) return;
+      const entry = list[entryIndex];
+      const secKey = normalizeSectionKey((entry && (entry.direction || entry.title)) || 'Начало пути');
+      const prog = ensureSectionProgress(secKey);
+      saveSectionProgressToProfile(secKey, prog);
+
+      list.splice(entryIndex, 1);
+      arch[archiveKey] = list;
+      state.learningArchive = arch;
+      saveState();
+      renderShelf();
+      openShelfMyLearningModal(archiveKey, modalTitle || 'Раздел');
+      showToast('Материал убран с полки, прогресс сохранён в профиле', true);
+    }
+
     function openShelfMyLearningModal(key, title) {
       const arch = state.learningArchive || {};
       const list = arch[key] || [];
@@ -3403,19 +3459,24 @@
       } else {
         body.innerHTML = list.map((entry, idx) => {
           const targetDir = entry.direction || entry.title || 'Начало пути';
+          const actionsHtml =
+            '<div style="display:flex; gap:8px; margin-top:8px;">' +
+              '<button type="button" class="btn btn-soft" style="margin-top:0; padding:8px 12px; font-size:13px; flex:1;" data-dir="' + encodeURIComponent(targetDir) + '" data-key="' + escapeHtml(key) + '" data-idx="' + idx + '" onclick="continueCourseToRoute(decodeURIComponent(this.dataset.dir), this.dataset.key, Number(this.dataset.idx))">Продолжить обучение</button>' +
+              '<button type="button" class="btn btn-outline" style="margin-top:0; padding:8px 12px; font-size:13px; width:auto; flex-shrink:0;" data-key="' + escapeHtml(key) + '" data-idx="' + idx + '" data-title="' + encodeURIComponent(title) + '" onclick="removeFromShelf(this.dataset.key, Number(this.dataset.idx), decodeURIComponent(this.dataset.title))">Убрать с полки</button>' +
+            '</div>';
           if (entry.totalCount !== undefined) {
             return '<div class="shelf-archive-item">' +
               '<div style="font-weight:700; font-size:14px;">' + escapeHtml(entry.direction + ' — ' + entry.title) + '</div>' +
               '<div style="font-size:12px; color:var(--text-secondary); margin-top:4px;">' +
                 escapeHtml(entry.status + ' • ' + entry.completedCount + ' / ' + entry.totalCount + ' уроков' + (entry.savedAt ? ' • ' + entry.savedAt : '')) +
               '</div>' +
-              '<button type="button" class="btn btn-soft" style="margin-top:8px; padding:8px 12px; font-size:13px;" data-dir="' + encodeURIComponent(targetDir) + '" data-key="' + escapeHtml(key) + '" data-idx="' + idx + '" onclick="continueCourseToRoute(decodeURIComponent(this.dataset.dir), this.dataset.key, Number(this.dataset.idx))">Продолжить обучение</button>' +
+              actionsHtml +
             '</div>';
           }
           return '<div class="shelf-archive-item">' +
             '<div style="font-weight:700; font-size:14px;">' + escapeHtml(entry.title) + '</div>' +
             (entry.direction ? '<div style="font-size:12px; color:var(--text-secondary); margin-top:4px;">' + escapeHtml(entry.direction) + '</div>' : '') +
-            '<button type="button" class="btn btn-soft" style="margin-top:8px; padding:8px 12px; font-size:13px;" data-dir="' + encodeURIComponent(targetDir) + '" data-key="' + escapeHtml(key) + '" data-idx="' + idx + '" onclick="continueCourseToRoute(decodeURIComponent(this.dataset.dir), this.dataset.key, Number(this.dataset.idx))">Продолжить обучение</button>' +
+            actionsHtml +
           '</div>';
         }).join('');
       }
